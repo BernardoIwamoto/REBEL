@@ -1,0 +1,21 @@
+# Core
+numpy
+scipy
+pandas
+scikit-learn
+
+# PyTorch
+torch
+torchvision
+
+# Geospatial / Remote Sensing
+torchgeo
+
+# Utils
+tqdm
+pyyaml
+matplotlib
+seaborn
+
+# Dev
+ipykernel
