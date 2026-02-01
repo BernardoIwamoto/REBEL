@@ -4,9 +4,16 @@ from torchvision.datasets import EuroSAT
 from torchvision import transforms
 
 def load_eurosat_split(split_path: str, root: str = "data"):
+
     transform = transforms.Compose([
-        transforms.ToTensor()
+        transforms.Resize(224),
+        transforms.ToTensor(),
+        transforms.Normalize(
+            mean=(0.485, 0.456, 0.406),
+            std=(0.229, 0.224, 0.225),
+        ),
     ])
+
 
     dataset = EuroSAT(
         root=root,
