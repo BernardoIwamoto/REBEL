@@ -11,13 +11,8 @@ def extract_features(
     num_workers: int = 0,
     device: str = "cpu",
 ):
-    """
-    Extract frozen features from a dataset using a backbone.
-
-    Returns:
-        X: Tensor [N, D]
-        y: Tensor [N]
-    """
+    # Extract features from a dataset using a given backbone.
+    
     backbone.eval()
     backbone.to(device)
 

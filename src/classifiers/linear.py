@@ -11,9 +11,7 @@ def train_linear_probe(
     C: float = 1.0,
     max_iter: int = 1000,
 ):
-    """
-    Train and evaluate a linear classifier on frozen features.
-    """
+    # Train a logistic regression linear probe on the extracted features and evaluate on the test set.
 
     clf = LogisticRegression(
         C=C,

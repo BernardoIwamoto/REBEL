@@ -4,9 +4,7 @@ from src.backbones.base import Backbone
 
 
 class CROMABackbone(Backbone):
-    """
-    CROMA backbone wrapper for VIBES-style evaluation.
-    """
+    # CROMA backbone for feature extraction on EuroSAT.
 
     def __init__(self):
         super().__init__()
@@ -19,7 +17,7 @@ class CROMABackbone(Backbone):
 
         self.model.eval()
 
-        # ---- infer feature dimension safely ----
+        # infer feature dimension
         with torch.no_grad():
             dummy = torch.zeros(1, 3, 64, 64)  # EuroSAT shape
             out = self.model(dummy)

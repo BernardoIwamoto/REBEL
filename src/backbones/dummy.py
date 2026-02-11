@@ -4,9 +4,7 @@ from src.backbones.base import Backbone
 
 
 class DummyBackbone(Backbone):
-    """
-    Simple backbone for testing the pipeline.
-    """
+    # Dummy backbone that flattens the input image. Used for testing feature extraction pipeline.
 
     def __init__(self):
         super().__init__()

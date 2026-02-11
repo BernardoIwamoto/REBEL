@@ -5,6 +5,8 @@ from src.backbones.base import Backbone
 
 
 class ResNet50Backbone(Backbone):
+    # ResNet50 backbone for feature extraction on EuroSAT.
+
     def __init__(self):
         super().__init__()
 
