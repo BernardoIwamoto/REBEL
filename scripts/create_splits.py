@@ -1,7 +1,7 @@
 import torch
 import random
 from collections import defaultdict
-from torchvision.datasets import EuroSAT
+from torchgeo.datasets import EuroSAT
 from torchvision import transforms
 from pathlib import Path
 import json

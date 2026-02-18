@@ -1,4 +1,0 @@
-Backbone: ResNet-50 (ImageNet)
-Train samples per class: 10
-Feature dim: 2048
-Linear probe accuracy: 0.8504

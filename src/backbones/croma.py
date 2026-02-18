@@ -4,28 +4,37 @@ from src.backbones.base import Backbone
 
 
 class CROMABackbone(Backbone):
-    # CROMA backbone for feature extraction on EuroSAT.
 
     def __init__(self):
         super().__init__()
 
+        # Carrega modelo CROMA
         self.model = CROMA()
 
-        # Freeze backbone
+        # Congela
         for p in self.model.parameters():
             p.requires_grad = False
 
         self.model.eval()
 
-        # infer feature dimension
+        # Inferir dimensão corretamente com 13 bandas
         with torch.no_grad():
-            dummy = torch.zeros(1, 3, 64, 64)  # EuroSAT shape
+            dummy = torch.zeros(1, 13, 64, 64)
             out = self.model(dummy)
+
+        # Alguns modelos retornam dict
+        if isinstance(out, dict):
+            out = out["features"] if "features" in out else list(out.values())[0]
 
         self._feature_dim = out.shape[1]
 
     def forward_features(self, x: torch.Tensor) -> torch.Tensor:
-        return self.model(x)
+        out = self.model(x)
+
+        if isinstance(out, dict):
+            out = out["features"] if "features" in out else list(out.values())[0]
+
+        return out
 
     @property
     def feature_dim(self) -> int:
