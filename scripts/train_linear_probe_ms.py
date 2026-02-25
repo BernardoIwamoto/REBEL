@@ -1,4 +1,5 @@
-from src.backbones.resnet50_s2_dino import ResNet50S2DINO
+#from src.backbones.resnet50_s2_dino import ResNet50S2DINO
+from src.utils.factory import get_backbone
 from src.models.linear_probe import LinearProbeModel
 from src.dataset.eurosat_ms import load_eurosat_ms
 
@@ -10,12 +11,14 @@ import numpy as np
 
 # CONFIG
 
-BACKBONE_NAME = "resnet_dino"
 BATCH_SIZE = 32
 EPOCHS = 20
 LR = 1e-3
 NUM_CLASSES = 10
 SEED = 42
+
+#backbone config
+BACKBONE_NAME = "resnet_dino"
 
 def set_seed(seed=42):
     random.seed(seed)
@@ -32,7 +35,7 @@ train_set, val_set = load_eurosat_ms()
 train_loader = DataLoader(train_set, batch_size=BATCH_SIZE, shuffle=True)
 val_loader = DataLoader(val_set, batch_size=BATCH_SIZE)
 
-backbone = ResNet50S2DINO().to(device)
+backbone = get_backbone(BACKBONE_NAME).to(device)
 model = LinearProbeModel(backbone, NUM_CLASSES).to(device)
 
 criterion = nn.CrossEntropyLoss()
