@@ -1,11 +1,12 @@
-from src.backbones.croma import CROMABackbone
+#substituir de acordo com o backbone escolhido
+#from src.backbones.croma import CROMABackbone
+from src.backbones.resnet50_s2_dino import ResNet50S2DINO
 from src.models.linear_probe import LinearProbeModel
-from src.data.eurosat_ms import load_eurosat_ms
+from src.dataset.eurosat_ms import load_eurosat_ms
 
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
 
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -17,7 +18,9 @@ val_loader = DataLoader(val_set, batch_size=32)
 
 num_classes = 10
 
-backbone = CROMABackbone().to(device)
+#substituir pelo backbone escolhido
+#backbone = CROMABackbone().to(device)
+backbone = ResNet50S2DINO().to(device)
 
 model = LinearProbeModel(backbone, num_classes).to(device)
 
@@ -26,6 +29,11 @@ optimizer = torch.optim.Adam(model.classifier.parameters(), lr=1e-3)
 
 epochs = 5
 
+total_params = sum(p.numel() for p in model.parameters())
+trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+
+print("Total params:", total_params)
+print("Trainable params:", trainable_params)
 
 for epoch in range(epochs):
 
@@ -36,10 +44,6 @@ for epoch in range(epochs):
         images = batch["image"].float().to(device) / 10000.0
         labels = batch["label"].to(device)
 
-        print("Feature dim:", backbone.feature_dim)
-        print("Input shape:", images.shape)
-
-
         logits = model(images)
         loss = criterion(logits, labels)
 
@@ -49,4 +53,31 @@ for epoch in range(epochs):
 
         total_loss += loss.item()
 
-    print(f"Epoch {epoch+1}, Loss: {total_loss/len(train_loader):.4f}")
+model.eval()
+
+correct = 0
+total = 0
+val_loss = 0
+
+with torch.no_grad():
+    for batch in val_loader:
+        images = batch["image"].float().to(device) / 10000.0
+        labels = batch["label"].to(device)
+
+        logits = model(images)
+        loss = criterion(logits, labels)
+
+        val_loss += loss.item()
+
+        preds = torch.argmax(logits, dim=1)
+        correct += (preds == labels).sum().item()
+        total += labels.size(0)
+
+val_acc = correct / total
+
+print(
+    f"Epoch {epoch+1} | "
+    f"Train Loss: {total_loss/len(train_loader):.4f} | "
+    f"Val Loss: {val_loss/len(val_loader):.4f} | "
+    f"Val Acc: {val_acc:.4f}"
+)
