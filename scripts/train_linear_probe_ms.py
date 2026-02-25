@@ -75,6 +75,12 @@ with torch.no_grad():
 
 val_acc = correct / total
 
+best_acc = 0
+
+if val_acc > best_acc:
+    best_acc = val_acc
+    torch.save(model.state_dict(), "best_resnet_dino_linear.pth")
+
 print(
     f"Epoch {epoch+1} | "
     f"Train Loss: {total_loss/len(train_loader):.4f} | "
