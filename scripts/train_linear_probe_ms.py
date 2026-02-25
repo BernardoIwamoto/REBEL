@@ -17,8 +17,8 @@ LR = 1e-3
 NUM_CLASSES = 10
 SEED = 42
 
-#backbone config
-BACKBONE_NAME = "resnet_dino"
+#backbone config -> resnet_dino ou vit_mae
+BACKBONE_NAME = "vit_mae"
 
 def set_seed(seed=42):
     random.seed(seed)
