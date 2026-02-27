@@ -9,7 +9,7 @@ class ViTMAES2(Backbone):
     def __init__(self):
         super().__init__()
 
-        # Carrega modelo ViT Base16 com pesos MAE para Sentinel-2
+        # Carrega modelo ViT Base16 com pesos MAE
         weights = ViTBase16_Weights.SENTINEL2_ALL_MAE
 
         self.model = vit_base_patch16_224(weights=weights)

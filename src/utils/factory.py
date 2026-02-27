@@ -1,12 +1,8 @@
-# src/utils/factory.py
-
 from src.backbones.resnet50_s2_dino import ResNet50S2DINO
+from src.backbones.resnet50_s2_moco import ResNet50S2MOCO
+from src.backbones.vit_mae_s2 import ViTMAES2
+from src.backbones.vit_fgmae import ViTFGMAES2
 
-# Se já tiver criado o vit_mae_s2.py
-try:
-    from src.backbones.vit_mae_s2 import ViTMAES2
-except ImportError:
-    ViTMAES2 = None
 
 
 def get_backbone(name: str):
@@ -16,9 +12,13 @@ def get_backbone(name: str):
         return ResNet50S2DINO()
 
     elif name == "vit_mae":
-        if ViTMAES2 is None:
-            raise ImportError("ViTMAES2 não encontrado.")
         return ViTMAES2()
+    
+    elif name == "resnet_moco":
+        return ResNet50S2MOCO()
+    
+    elif name == "vit_fgmae":
+        return ViTFGMAES2()
 
     else:
         raise ValueError(f"Backbone '{name}' não suportado.")

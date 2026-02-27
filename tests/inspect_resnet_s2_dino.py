@@ -16,7 +16,7 @@ model.eval()
 # for k, v in weights.meta.items():
 #     print(k, ":", v)
 
-# Remove temporariamente a camada fc
+# Remove a camada fc
 model.fc = torch.nn.Identity()
 
 dummy = torch.randn(2, 13, 64, 64)

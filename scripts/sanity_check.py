@@ -1,7 +1,6 @@
 import torch
 import torchvision
 import torchgeo
-import sklearn
 
 print("Torch:", torch.__version__)
 print("Torchvision:", torchvision.__version__)
