@@ -6,3 +6,5 @@ best_resnet_dino.pth
 best_resnet_moco.pth
 best_vit_mae.pth
 best_vit_fgmae.pth
+features/
+Paths/
