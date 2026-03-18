@@ -15,9 +15,9 @@ LR = 1e-3
 NUM_CLASSES = 10
 SEED = 42
 
-BACKBONE_NAME = "vit_mae"  # deve bater com nome usado na extração
+BACKBONE_NAME = "resnet_dino"  # deve bater com nome usado na extração
 
-FEATURES_DIR = "."
+FEATURES_DIR = "features"
 
 # SEED
 
@@ -128,7 +128,7 @@ for epoch in range(EPOCHS):
         best_acc = val_acc
         torch.save(
             model.state_dict(),
-            f"best_linear_probe_offline_{BACKBONE_NAME}.pth"
+            f"Paths/best_linear_probe_offline_{BACKBONE_NAME}.pth"
         )
 
     print(
@@ -141,7 +141,7 @@ for epoch in range(EPOCHS):
 # Save history
 torch.save(
     history,
-    f"history_linear_probe_offline_{BACKBONE_NAME}.pt"
+    f"Paths/history_linear_probe_offline_{BACKBONE_NAME}.pt"
 )
 
 print(f"\nBest Validation Accuracy: {best_acc:.4f}")
