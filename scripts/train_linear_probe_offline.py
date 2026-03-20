@@ -15,7 +15,7 @@ LR = 1e-3
 NUM_CLASSES = 10
 SEED = 42
 
-BACKBONE_NAME = "resnet_dino"  # deve bater com nome usado na extração
+BACKBONE_NAME = "resnet50_decur"  # deve bater com nome usado na extração
 
 FEATURES_DIR = "features"
 

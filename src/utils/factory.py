@@ -1,5 +1,6 @@
 from src.backbones.resnet50_s2_dino import ResNet50S2DINO
 from src.backbones.resnet50_s2_moco import ResNet50S2MOCO
+from src.backbones.vit_14_small_dino_softcon import ViTDINOSmallSOFTCON
 from src.backbones.vit_16_mae_s2 import ViTMAES2
 from src.backbones.vit_16_fgmae import ViTFGMAES2
 from src.backbones.vit_small_16_closp import ViTClospS2
@@ -10,6 +11,15 @@ from src.backbones.vit_16_large_fgmae import ViTFGMAElargeS2
 from src.backbones.vit_16_large_mae import ViTMAElargeS2
 from src.backbones.vit_16_moco import ViTMocoS2
 from src.backbones.vit_16_dino import ViTDinoS2
+from src.backbones.vit_14_small_dino_softcon import ViTDINOSmallSOFTCON
+from src.backbones.vit_14_base_dino_softcon import ViTDINOBaseSOFTCON
+from src.backbones.vit_14_huge_fgmae import ViTHugeFGMAE
+from src.backbones.vit_14_huge_mae import ViTHugeMAE
+from src.backbones.resnet50_softcon import ResNet50S2SOFTCON
+from src.backbones.resnet50_closp import ResNet50S2CLOSP
+from src.backbones.resnet50_geoclosp import ResNet50S2GEOCLOSP
+from src.backbones.resnet50_decur import ResNet50S2DECUR
+from src.backbones.resnet18_moco import ResNet18S2MOCO
 
 
 
@@ -53,5 +63,32 @@ def get_backbone(name: str):
     elif name == "vit_16_dino":
         return ViTDinoS2()
 
+    elif name == "vit_14_huge_mae":
+        return ViTHugeMAE()
+    
+    elif name == "vit_14_huge_fgmae":
+        return ViTHugeFGMAE()
+    
+    elif name == "vit_14_base_dino_softcon":
+        return ViTDINOBaseSOFTCON()
+    
+    elif name == "vit_14_small_dino_softcon":
+        return ViTDINOSmallSOFTCON()
+    
+    elif name == "resnet50_softcon":
+        return ResNet50S2SOFTCON()
+    
+    elif name == "resnet50_closp":
+        return ResNet50S2CLOSP()
+    
+    elif name == "resnet50_geoclosp":
+        return ResNet50S2GEOCLOSP()
+    
+    elif name == "resnet50_decur":
+        return ResNet50S2DECUR()
+    
+    elif name == "resnet18_moco":
+        return ResNet18S2MOCO()
+    
     else:
         raise ValueError(f"Backbone '{name}' não suportado.")

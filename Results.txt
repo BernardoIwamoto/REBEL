@@ -1,0 +1,59 @@
+Resnet50 Dino
+Train Loss: 0.3499 | Val Loss: 0.3626 | Val Acc: 0.8813
+
+Resnet50 Moco
+Train Loss: 0.3902 | Val Loss: 0.3950 | Val Acc: 0.9059
+
+ViT 16 Base Mae
+Train Loss: 0.2978 | Val Loss: 0.2938 | Val Acc: 0.9152
+
+ViT 16 Base Fgmae
+Train Loss: 0.2281 | Val Loss: 0.2346 | Val Acc: 0.9319
+
+ViT 16 Small Moco
+Train Loss: 0.7028 | Val Loss: 0.6917 | Val Acc: 0.7893
+
+ViT 16 Small Closp 
+Train Loss: 0.5801 | Val Loss: 0.5778 | Val Acc: 0.8183
+
+ViT 16 Small Mae
+Train Loss: 0.5279 | Val Loss: 0.5201 | Val Acc: 0.8326
+
+ViT 16 Small Fgmae
+Train Loss: 0.3327 | Val Loss: 0.3287 | Val Acc: 0.9028
+
+ViT 16 Large Fgmae
+Train Loss: 0.1962 | Val Loss: 0.2011 | Val Acc: 0.9378
+
+ViT 16 Large Mae
+Train Loss: 0.2671 | Val Loss: 0.2644 | Val Acc: 0.9163
+
+ViT 16 Large Closp
+Train Loss: 0.3657 | Val Loss: 0.3724 | Val Acc: 0.8817
+
+ViT 14 Small DinoV2 Softcon
+Train Loss: 0.1167 | Val Loss: 0.1364 | Val Acc: 0.9552
+
+ViT 14 Base DinoV2 Softcon
+Train Loss: 0.0925 | Val Loss: 0.1120 | Val Acc: 0.9633
+
+ViT 14 Huge Mae
+Train Loss: 0.1268 | Val Loss: 0.1398 | Val Acc: 0.9559
+
+ViT 14 Huge Fgmae
+Train Loss: 0.1132 | Val Loss: 0.1215 | Val Acc: 0.9650
+
+Resnet50 Softcon
+Train Loss: 0.1036 | Val Loss: 0.1127 | Val Acc: 0.9676
+
+Resnet50 Closp
+Train Loss: 0.4084 | Val Loss: 0.4223 | Val Acc: 0.8880
+
+Resnet50 Decur
+Train Loss: 0.4071 | Val Loss: 0.4146 | Val Acc: 0.8772
+
+Resnet50 Geoclosp
+Train Loss: 0.4226 | Val Loss: 0.4363 | Val Acc: 0.8872
+
+Resnet18 Moco
+Train Loss: 0.5677 | Val Loss: 0.5660 | Val Acc: 0.8591

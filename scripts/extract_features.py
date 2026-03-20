@@ -8,7 +8,7 @@ import kornia.augmentation as K
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 BATCH_SIZE = 64
-BACKBONE_NAME = "vit_16_small_mae"  # trocar aqui para OFFLINE
+BACKBONE_NAME = "resnet18_moco"  # trocar aqui para OFFLINE
 
 def extract_split(backbone, dataloader, split_name):
     features = []

@@ -1,7 +1,8 @@
 import torch
+from src.backbones.resnet18_moco import ResNet18S2MOCO
 from src.backbones.resnet50_s2_dino import ResNet50S2DINO
 
-model = ResNet50S2DINO()
+model = ResNet18S2MOCO()
 
 dummy = torch.randn(4, 13, 64, 64)
 
