@@ -10,12 +10,12 @@ import os
 # CONFIG
 
 BATCH_SIZE = 128
-EPOCHS = 20
+EPOCHS = 50
 LR = 1e-3
 NUM_CLASSES = 10
 SEED = 42
 
-BACKBONE_NAME = "resnet50_decur"  # deve bater com nome usado na extração
+BACKBONE_NAME = "resnet50_softcon"  # deve bater com nome usado na extração
 
 FEATURES_DIR = "features"
 

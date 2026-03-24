@@ -1,7 +1,8 @@
-from src.backbones.resnet50_s2_moco import ResNet50S2MOCO
+from src.backbones.vit_14_huge_mae import ViTHugeMAE
+
 import torch
 
-model = ResNet50S2MOCO()
+model = ViTHugeMAE()
 dummy = torch.randn(2, 13, 224, 224)  # agora tudo padronizado para 224
 out = model.forward_features(dummy)
 
