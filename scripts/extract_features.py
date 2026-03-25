@@ -1,14 +1,13 @@
-# scripts/extract_features.py
-
 import torch
 from torch.utils.data import DataLoader
 from torchgeo.datasets import EuroSAT
 from src.utils.factory import get_backbone
 import kornia.augmentation as K
+import time
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 BATCH_SIZE = 64
-BACKBONE_NAME = "resnet18_moco"  # trocar aqui para OFFLINE
+BACKBONE_NAME = "vit_16_dino"  
 
 def extract_split(backbone, dataloader, split_name):
     features = []
@@ -18,16 +17,20 @@ def extract_split(backbone, dataloader, split_name):
 
     backbone.eval()
 
+    start = time.time()
+
     with torch.no_grad():
         for batch in dataloader:
-            x = batch["image"].float().to(DEVICE) / 10000.0  # normalização
-            x = resize(x)                                     # resize 64x64 → 224x224
+            x = batch["image"].float().to(DEVICE) / 10000.0
+            x = resize(x)
             y = batch["label"]
 
             z = backbone.forward_features(x)
 
             features.append(z.cpu())
             labels.append(y)
+
+    elapsed = time.time() - start
 
     features = torch.cat(features)
     labels = torch.cat(labels)
@@ -36,8 +39,9 @@ def extract_split(backbone, dataloader, split_name):
     torch.save(labels, f"features/labels_{BACKBONE_NAME}_{split_name}.pt")
 
     print(f"{split_name} saved:")
-    print("  Features:", features.shape)
-    print("  Labels:", labels.shape)
+    print(f"  Features: {features.shape}")
+    print(f"  Labels:   {labels.shape}")
+    print(f"  Tempo:    {elapsed:.2f}s ({elapsed/60:.2f} min)")
 
 
 def main():
@@ -59,8 +63,21 @@ def main():
 
     backbone = get_backbone(BACKBONE_NAME).to(DEVICE)
 
+    start_total = time.time()
     extract_split(backbone, train_loader, "train")
     extract_split(backbone, val_loader, "val")
+
+    test_dataset = EuroSAT(
+        root="data",
+        split="test",
+        download=True,
+    )
+
+    test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
+
+    backbone = get_backbone(BACKBONE_NAME).to(DEVICE)
+
+    extract_split(backbone, test_loader, "test")
 
 
 if __name__ == "__main__":

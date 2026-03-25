@@ -16,7 +16,7 @@ class ResNet18S2MOCO(Backbone):
         model.fc = nn.Identity()
 
         self.model = model
-        self._feature_dim = 2048
+        self._feature_dim = 512
 
     def forward_features(self, x: torch.Tensor) -> torch.Tensor:
         return self.model(x)

@@ -10,12 +10,12 @@ import os
 # CONFIG
 
 BATCH_SIZE = 128
-EPOCHS = 50
+EPOCHS = 30
 LR = 1e-3
 NUM_CLASSES = 10
 SEED = 42
 
-BACKBONE_NAME = "resnet50_softcon"  # deve bater com nome usado na extração
+BACKBONE_NAME = "resnet18_moco"  # deve bater com nome usado na extração
 
 FEATURES_DIR = "features"
 
@@ -33,36 +33,33 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # LOAD FEATURES
 
-train_features = torch.load(
-    os.path.join(FEATURES_DIR, f"features_{BACKBONE_NAME}_train.pt")
-)
-train_labels = torch.load(
-    os.path.join(FEATURES_DIR, f"labels_{BACKBONE_NAME}_train.pt")
-)
+train_features = torch.load(os.path.join(FEATURES_DIR, f"features_{BACKBONE_NAME}_train.pt"))
+train_labels   = torch.load(os.path.join(FEATURES_DIR, f"labels_{BACKBONE_NAME}_train.pt"))
 
-val_features = torch.load(
-    os.path.join(FEATURES_DIR, f"features_{BACKBONE_NAME}_val.pt")
-)
-val_labels = torch.load(
-    os.path.join(FEATURES_DIR, f"labels_{BACKBONE_NAME}_val.pt")
-)
+val_features   = torch.load(os.path.join(FEATURES_DIR, f"features_{BACKBONE_NAME}_val.pt"))
+val_labels     = torch.load(os.path.join(FEATURES_DIR, f"labels_{BACKBONE_NAME}_val.pt"))
+
+test_features  = torch.load(os.path.join(FEATURES_DIR, f"features_{BACKBONE_NAME}_test.pt"))
+test_labels    = torch.load(os.path.join(FEATURES_DIR, f"labels_{BACKBONE_NAME}_test.pt"))
 
 feature_dim = train_features.shape[1]
 
 train_dataset = TensorDataset(train_features, train_labels)
-val_dataset = TensorDataset(val_features, val_labels)
+val_dataset   = TensorDataset(val_features,   val_labels)
+test_dataset  = TensorDataset(test_features,  test_labels)
 
 train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
-val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE)
+val_loader   = DataLoader(val_dataset,   batch_size=BATCH_SIZE)
+test_loader  = DataLoader(test_dataset,  batch_size=BATCH_SIZE)
 
-# MODEL (SÓ CLASSIFIER)
+# MODEL
 
 model = nn.Linear(feature_dim, NUM_CLASSES).to(device)
 
 criterion = nn.CrossEntropyLoss()
 optimizer = torch.optim.Adam(model.parameters(), lr=LR)
 
-total_params = sum(p.numel() for p in model.parameters())
+total_params     = sum(p.numel() for p in model.parameters())
 trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
 print("Total params:", total_params)
@@ -75,8 +72,8 @@ best_acc = 0
 
 history = {
     "train_loss": [],
-    "val_loss": [],
-    "val_acc": [],
+    "val_loss":   [],
+    "val_acc":    [],
 }
 
 for epoch in range(EPOCHS):
@@ -88,7 +85,7 @@ for epoch in range(EPOCHS):
         x, y = x.to(device), y.to(device)
 
         logits = model(x)
-        loss = criterion(logits, y)
+        loss   = criterion(logits, y)
 
         optimizer.zero_grad()
         loss.backward()
@@ -100,8 +97,8 @@ for epoch in range(EPOCHS):
 
     # Validation
     model.eval()
-    correct = 0
-    total = 0
+    correct  = 0
+    total    = 0
     val_loss = 0
 
     with torch.no_grad():
@@ -109,16 +106,16 @@ for epoch in range(EPOCHS):
             x, y = x.to(device), y.to(device)
 
             logits = model(x)
-            loss = criterion(logits, y)
+            loss   = criterion(logits, y)
 
             val_loss += loss.item()
 
-            preds = torch.argmax(logits, dim=1)
+            preds    = torch.argmax(logits, dim=1)
             correct += (preds == y).sum().item()
-            total += y.size(0)
+            total   += y.size(0)
 
     val_loss = val_loss / len(val_loader)
-    val_acc = correct / total
+    val_acc  = correct / total
 
     history["train_loss"].append(train_loss)
     history["val_loss"].append(val_loss)
@@ -138,6 +135,26 @@ for epoch in range(EPOCHS):
         f"Val Acc: {val_acc:.4f}"
     )
 
+# Avaliação final no teste — carrega o melhor modelo salvo
+model.load_state_dict(
+    torch.load(f"Paths/best_linear_probe_offline_{BACKBONE_NAME}.pth", map_location=device)
+)
+model.eval()
+
+correct = 0
+total   = 0
+
+with torch.no_grad():
+    for x, y in test_loader:
+        x, y = x.to(device), y.to(device)
+
+        logits   = model(x)
+        preds    = torch.argmax(logits, dim=1)
+        correct += (preds == y).sum().item()
+        total   += y.size(0)
+
+test_acc = correct / total
+
 # Save history
 torch.save(
     history,
@@ -145,3 +162,4 @@ torch.save(
 )
 
 print(f"\nBest Validation Accuracy: {best_acc:.4f}")
+print(f"Test Accuracy:            {test_acc:.4f}")
