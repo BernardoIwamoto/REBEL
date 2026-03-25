@@ -19,6 +19,9 @@ class ViTMAElargeS2(Backbone):
         self.model.eval()
         self._feature_dim = self.model.num_features  # 384
 
+        for param in self.model.parameters():
+            param.requires_grad = False
+
     def forward_features(self, x: torch.Tensor) -> torch.Tensor:
         return self.model(x)
 

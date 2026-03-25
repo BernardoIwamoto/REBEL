@@ -18,6 +18,9 @@ class ResNet50S2GEOCLOSP(Backbone):
         self.model = model
         self._feature_dim = 2048
 
+        for param in self.model.parameters():
+            param.requires_grad = False
+
     def forward_features(self, x: torch.Tensor) -> torch.Tensor:
         return self.model(x)
 

@@ -25,6 +25,9 @@ class ViTMAES2(Backbone):
         # Embedding dimension
         self._feature_dim = self.model.num_features  # normalmente 768 para vit_base_patch16
 
+        for param in self.model.parameters():
+            param.requires_grad = False
+
     def forward_features(self, x: torch.Tensor) -> torch.Tensor:
         # Chamando o modelo ViT para extrair features
         return self.model(x)
