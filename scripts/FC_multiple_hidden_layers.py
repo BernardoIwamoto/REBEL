@@ -100,25 +100,25 @@ def make_loader(features_list, labels, shuffle):
 
 def evaluate(model, loader):
     model.eval()
-    correct    = 0
-    total      = 0
+    correct = 0
+    total = 0
     total_loss = 0
-    criterion  = nn.CrossEntropyLoss()
+    criterion = nn.CrossEntropyLoss()
 
     with torch.no_grad():
         for batch in loader:
             # últimos elemento é o label, os anteriores são as features
             *features, y = batch
             features = [f.to(device) for f in features]
-            y        = y.to(device)
+            y = y.to(device)
 
-            logits      = model(features)
-            loss        = criterion(logits, y)
+            logits = model(features)
+            loss = criterion(logits, y)
             total_loss += loss.item()
 
-            preds    = torch.argmax(logits, dim=1)
+            preds = torch.argmax(logits, dim=1)
             correct += (preds == y).sum().item()
-            total   += y.size(0)
+            total += y.size(0)
 
     return total_loss / len(loader), correct / total
 

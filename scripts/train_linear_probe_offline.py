@@ -15,11 +15,9 @@ LR = 1e-3
 NUM_CLASSES = 10
 SEED = 42
 
-BACKBONE_NAME = "resnet18_moco"  # deve bater com nome usado na extração
+BACKBONE_NAME = "resnet18_moco"  # deve bater com nome usado usado na factory
 
 FEATURES_DIR = "features"
-
-# SEED
 
 def set_seed(seed=42):
     random.seed(seed)
@@ -52,7 +50,7 @@ train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
 val_loader   = DataLoader(val_dataset,   batch_size=BATCH_SIZE)
 test_loader  = DataLoader(test_dataset,  batch_size=BATCH_SIZE)
 
-# MODEL
+# MODELO
 
 model = nn.Linear(feature_dim, NUM_CLASSES).to(device)
 
@@ -66,7 +64,7 @@ print("Total params:", total_params)
 print("Trainable params:", trainable_params)
 print("Feature dim:", feature_dim)
 
-# TRAIN LOOP
+# TREINO
 
 best_acc = 0
 
@@ -95,7 +93,7 @@ for epoch in range(EPOCHS):
 
     train_loss = total_loss / len(train_loader)
 
-    # Validation
+    # Validacao
     model.eval()
     correct  = 0
     total    = 0
@@ -155,7 +153,7 @@ with torch.no_grad():
 
 test_acc = correct / total
 
-# Save history
+# Salva o histórico de treino para plotar depois
 torch.save(
     history,
     f"Paths/history_linear_probe_offline_{BACKBONE_NAME}.pt"

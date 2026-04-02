@@ -17,7 +17,7 @@ LR = 1e-3
 NUM_CLASSES = 10
 SEED = 42
 
-#backbone config -> resnet_dino ou vit_mae
+#backbone config -> colocar o nome q está na factory
 BACKBONE_NAME = "vit_mae"
 
 def set_seed(seed=42):
@@ -113,7 +113,7 @@ for epoch in range(EPOCHS):
         f"Val Acc: {val_acc:.4f}"
     )
 
-# Save training history
+# salva o historico de treino
 torch.save(history, f"history_{BACKBONE_NAME}.pt")
 
 print(f"\nBest Validation Accuracy: {best_acc:.4f}")

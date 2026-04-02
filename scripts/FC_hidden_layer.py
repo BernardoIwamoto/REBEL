@@ -6,13 +6,13 @@ import numpy as np
 import os
 
 # CONFIG
-BATCH_SIZE  = 128
-EPOCHS      = 30
-LR          = 1e-3
+BATCH_SIZE = 128
+EPOCHS = 30
+LR = 1e-3
 NUM_CLASSES = 10
-SEED        = 42
-HIDDEN_DIM  = 512
-DROPOUT     = 0.3
+SEED = 42
+HIDDEN_DIM = 512
+DROPOUT = 0.3
 
 FEATURES_DIR = "features"
 
@@ -47,20 +47,20 @@ def load_concat_features(split):
 
 def evaluate(model, loader):
     model.eval()
-    correct    = 0
-    total      = 0
+    correct = 0
+    total = 0
     total_loss = 0
-    criterion  = nn.CrossEntropyLoss()
+    criterion = nn.CrossEntropyLoss()
 
     with torch.no_grad():
         for x, y in loader:
-            x, y   = x.to(device), y.to(device)
-            logits  = model(x)
-            loss    = criterion(logits, y)
+            x, y = x.to(device), y.to(device)
+            logits = model(x)
+            loss = criterion(logits, y)
             total_loss += loss.item()
-            preds   = torch.argmax(logits, dim=1)
+            preds = torch.argmax(logits, dim=1)
             correct += (preds == y).sum().item()
-            total   += y.size(0)
+            total += y.size(0)
 
     return total_loss / len(loader), correct / total
 
@@ -69,19 +69,19 @@ def main():
 
     # Carrega e concatena features
     train_features = load_concat_features("train")
-    train_labels   = torch.load(os.path.join(FEATURES_DIR, f"labels_{BACKBONES[0]['name']}_train.pt"))
+    train_labels = torch.load(os.path.join(FEATURES_DIR, f"labels_{BACKBONES[0]['name']}_train.pt"))
 
-    val_features   = load_concat_features("val")
-    val_labels     = torch.load(os.path.join(FEATURES_DIR, f"labels_{BACKBONES[0]['name']}_val.pt"))
+    val_features = load_concat_features("val")
+    val_labels = torch.load(os.path.join(FEATURES_DIR, f"labels_{BACKBONES[0]['name']}_val.pt"))
 
-    test_features  = load_concat_features("test")
-    test_labels    = torch.load(os.path.join(FEATURES_DIR, f"labels_{BACKBONES[0]['name']}_test.pt"))
+    test_features = load_concat_features("test")
+    test_labels = torch.load(os.path.join(FEATURES_DIR, f"labels_{BACKBONES[0]['name']}_test.pt"))
 
     print(f"Concat dim: {train_features.shape[1]}")
 
     train_loader = DataLoader(TensorDataset(train_features, train_labels), batch_size=BATCH_SIZE, shuffle=True)
-    val_loader   = DataLoader(TensorDataset(val_features,   val_labels),   batch_size=BATCH_SIZE)
-    test_loader  = DataLoader(TensorDataset(test_features,  test_labels),  batch_size=BATCH_SIZE)
+    val_loader = DataLoader(TensorDataset(val_features,   val_labels),   batch_size=BATCH_SIZE)
+    test_loader = DataLoader(TensorDataset(test_features,  test_labels),  batch_size=BATCH_SIZE)
 
     # Modelo — FC com camada oculta
     model = nn.Sequential(
@@ -105,9 +105,9 @@ def main():
         total_loss = 0
 
         for x, y in train_loader:
-            x, y   = x.to(device), y.to(device)
-            logits  = model(x)
-            loss    = criterion(logits, y)
+            x, y = x.to(device), y.to(device)
+            logits = model(x)
+            loss = criterion(logits, y)
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
