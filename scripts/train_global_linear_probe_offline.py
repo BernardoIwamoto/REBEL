@@ -1,0 +1,224 @@
+import os
+import random
+import numpy as np
+
+import torch
+import torch.nn as nn
+from torch.utils.data import DataLoader, TensorDataset
+
+from src.utils.experiment_reporting import (
+    append_summary_row,
+    collect_predictions,
+    compute_classification_metrics,
+    write_detailed_report,
+)
+
+
+BATCH_SIZE = 128
+EPOCHS = 60
+LR = 1e-3
+NUM_CLASSES = 10
+SEED = 42
+
+FEATURES_DIR = "features"
+
+BACKBONE_NAMES = [
+    "vit_14_small_dino_softcon",
+    "vit_16_small_fgmae",
+    "resnet18_moco",
+    "vit_16_small_mae",
+    "vit_16_dino",
+    "resnet50_softcon",
+]
+
+RUN_NAME = "__".join(BACKBONE_NAMES)
+REPORT_PATH = f"Paths/report_global_linear_probe_offline_{RUN_NAME}.txt"
+REPORT_JSON_PATH = f"Paths/report_global_linear_probe_offline_{RUN_NAME}.json"
+
+
+def set_seed(seed=42):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+
+
+def load_split(split_name):
+    features = torch.load(
+        os.path.join(FEATURES_DIR, f"features_global_{RUN_NAME}_{split_name}.pt")
+    )
+    labels = torch.load(
+        os.path.join(FEATURES_DIR, f"labels_global_{RUN_NAME}_{split_name}.pt")
+    )
+    return features, labels
+
+
+def evaluate(model, loader, criterion, device):
+    model.eval()
+    correct = 0
+    total = 0
+    total_loss = 0
+
+    with torch.no_grad():
+        for x, y in loader:
+            x, y = x.to(device), y.to(device)
+
+            logits = model(x)
+            loss = criterion(logits, y)
+
+            total_loss += loss.item()
+            preds = torch.argmax(logits, dim=1)
+            correct += (preds == y).sum().item()
+            total += y.size(0)
+
+    return total_loss / len(loader), correct / total
+
+
+def main():
+    set_seed(SEED)
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    train_features, train_labels = load_split("train")
+    val_features, val_labels = load_split("val")
+    test_features, test_labels = load_split("test")
+
+    feature_dim = train_features.shape[1]
+
+    train_loader = DataLoader(
+        TensorDataset(train_features, train_labels),
+        batch_size=BATCH_SIZE,
+        shuffle=True,
+    )
+    val_loader = DataLoader(
+        TensorDataset(val_features, val_labels),
+        batch_size=BATCH_SIZE,
+        shuffle=False,
+    )
+    test_loader = DataLoader(
+        TensorDataset(test_features, test_labels),
+        batch_size=BATCH_SIZE,
+        shuffle=False,
+    )
+
+    model = nn.Linear(feature_dim, NUM_CLASSES).to(device)
+
+    criterion = nn.CrossEntropyLoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=LR)
+
+    total_params = sum(p.numel() for p in model.parameters())
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+
+    print("Run name:", RUN_NAME)
+    print("Feature dim:", feature_dim)
+    print("Total params:", total_params)
+    print("Trainable params:", trainable_params)
+
+    best_acc = 0
+    history = {
+        "train_loss": [],
+        "val_loss": [],
+        "val_acc": [],
+        "backbone_names": BACKBONE_NAMES,
+        "feature_dim": feature_dim,
+    }
+
+    for epoch in range(EPOCHS):
+        model.train()
+        total_loss = 0
+
+        for x, y in train_loader:
+            x, y = x.to(device), y.to(device)
+
+            logits = model(x)
+            loss = criterion(logits, y)
+
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+
+            total_loss += loss.item()
+
+        train_loss = total_loss / len(train_loader)
+        val_loss, val_acc = evaluate(model, val_loader, criterion, device)
+
+        history["train_loss"].append(train_loss)
+        history["val_loss"].append(val_loss)
+        history["val_acc"].append(val_acc)
+
+        if val_acc > best_acc:
+            best_acc = val_acc
+            torch.save(
+                model.state_dict(),
+                f"Paths/best_global_linear_probe_offline_{RUN_NAME}.pth",
+            )
+
+        print(
+            f"Epoch {epoch + 1} | "
+            f"Train Loss: {train_loss:.4f} | "
+            f"Val Loss: {val_loss:.4f} | "
+            f"Val Acc: {val_acc:.4f}"
+        )
+
+    model.load_state_dict(
+        torch.load(
+            f"Paths/best_global_linear_probe_offline_{RUN_NAME}.pth",
+            map_location=device,
+        )
+    )
+    model.eval()
+
+    correct = 0
+    total = 0
+
+    with torch.no_grad():
+        for x, y in test_loader:
+            x, y = x.to(device), y.to(device)
+
+            logits = model(x)
+            preds = torch.argmax(logits, dim=1)
+            correct += (preds == y).sum().item()
+            total += y.size(0)
+
+    test_acc = correct / total
+
+    test_preds, test_labels_cpu = collect_predictions(model, test_loader, device)
+    test_metrics = compute_classification_metrics(test_preds, test_labels_cpu, NUM_CLASSES)
+
+    torch.save(
+        history,
+        f"Paths/history_global_linear_probe_offline_{RUN_NAME}.pt",
+    )
+
+    report_data = {
+        "run_name": RUN_NAME,
+        "experiment_type": "global_offline",
+        "model_name": "global_backbone",
+        "backbone_names": BACKBONE_NAMES,
+        "feature_dim": feature_dim,
+        "linear_probe_total_params": total_params,
+        "linear_probe_trainable_params": trainable_params,
+        "manual_fields": {
+            "feature_extraction_time": "PREENCHER_MANUALMENTE",
+            "backbone_total_params": "PREENCHER_MANUALMENTE",
+            "backbone_trainable_params": "PREENCHER_MANUALMENTE",
+            "notes": "Adicionar aqui detalhes extras do experimento, se necessario.",
+        },
+        "final_train_loss": history["train_loss"][-1],
+        "final_val_loss": history["val_loss"][-1],
+        "best_val_acc": best_acc,
+        "test_acc": test_acc,
+        "test_metrics": test_metrics,
+    }
+
+    write_detailed_report(report_data, REPORT_PATH, REPORT_JSON_PATH)
+    append_summary_row(report_data)
+
+    print(f"\nBest Validation Accuracy: {best_acc:.4f}")
+    print(f"Test Accuracy:            {test_acc:.4f}")
+    print(f"Report saved to:          {REPORT_PATH}")
+    print(f"JSON report saved to:     {REPORT_JSON_PATH}")
+
+
+if __name__ == "__main__":
+    main()

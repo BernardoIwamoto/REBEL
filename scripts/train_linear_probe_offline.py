@@ -1,21 +1,26 @@
-# scripts/train_linear_probe_offline.py
+import argparse
+import random
+import os
+import numpy as np
 
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
-import random
-import numpy as np
-import os
+
+from src.utils.experiment_reporting import (
+    append_summary_row,
+    collect_predictions,
+    compute_classification_metrics,
+    write_detailed_report,
+)
 
 # CONFIG
 
 BATCH_SIZE = 128
-EPOCHS = 30
+EPOCHS = 60
 LR = 1e-3
 NUM_CLASSES = 10
 SEED = 42
-
-BACKBONE_NAME = "resnet18_moco"  # deve bater com nome usado usado na factory
 
 FEATURES_DIR = "features"
 
@@ -25,139 +30,179 @@ def set_seed(seed=42):
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
 
-set_seed(SEED)
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--backbone-name",
+        default="resnet18_moco",
+        help="Nome do backbone cujas features ja foram extraidas.",
+    )
+    return parser.parse_args()
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-# LOAD FEATURES
+def main():
+    args = parse_args()
+    backbone_name = args.backbone_name
+    report_path = f"Paths/report_linear_probe_offline_{backbone_name}.txt"
+    report_json_path = f"Paths/report_linear_probe_offline_{backbone_name}.json"
 
-train_features = torch.load(os.path.join(FEATURES_DIR, f"features_{BACKBONE_NAME}_train.pt"))
-train_labels   = torch.load(os.path.join(FEATURES_DIR, f"labels_{BACKBONE_NAME}_train.pt"))
+    set_seed(SEED)
 
-val_features   = torch.load(os.path.join(FEATURES_DIR, f"features_{BACKBONE_NAME}_val.pt"))
-val_labels     = torch.load(os.path.join(FEATURES_DIR, f"labels_{BACKBONE_NAME}_val.pt"))
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-test_features  = torch.load(os.path.join(FEATURES_DIR, f"features_{BACKBONE_NAME}_test.pt"))
-test_labels    = torch.load(os.path.join(FEATURES_DIR, f"labels_{BACKBONE_NAME}_test.pt"))
+    train_features = torch.load(os.path.join(FEATURES_DIR, f"features_{backbone_name}_train.pt"))
+    train_labels = torch.load(os.path.join(FEATURES_DIR, f"labels_{backbone_name}_train.pt"))
 
-feature_dim = train_features.shape[1]
+    val_features = torch.load(os.path.join(FEATURES_DIR, f"features_{backbone_name}_val.pt"))
+    val_labels = torch.load(os.path.join(FEATURES_DIR, f"labels_{backbone_name}_val.pt"))
 
-train_dataset = TensorDataset(train_features, train_labels)
-val_dataset   = TensorDataset(val_features,   val_labels)
-test_dataset  = TensorDataset(test_features,  test_labels)
+    test_features = torch.load(os.path.join(FEATURES_DIR, f"features_{backbone_name}_test.pt"))
+    test_labels = torch.load(os.path.join(FEATURES_DIR, f"labels_{backbone_name}_test.pt"))
 
-train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
-val_loader   = DataLoader(val_dataset,   batch_size=BATCH_SIZE)
-test_loader  = DataLoader(test_dataset,  batch_size=BATCH_SIZE)
+    feature_dim = train_features.shape[1]
 
-# MODELO
+    train_dataset = TensorDataset(train_features, train_labels)
+    val_dataset = TensorDataset(val_features, val_labels)
+    test_dataset = TensorDataset(test_features, test_labels)
 
-model = nn.Linear(feature_dim, NUM_CLASSES).to(device)
+    train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
+    val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE)
+    test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE)
 
-criterion = nn.CrossEntropyLoss()
-optimizer = torch.optim.Adam(model.parameters(), lr=LR)
+    model = nn.Linear(feature_dim, NUM_CLASSES).to(device)
 
-total_params     = sum(p.numel() for p in model.parameters())
-trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    criterion = nn.CrossEntropyLoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=LR)
 
-print("Total params:", total_params)
-print("Trainable params:", trainable_params)
-print("Feature dim:", feature_dim)
+    total_params = sum(p.numel() for p in model.parameters())
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
-# TREINO
+    print("Backbone:", backbone_name)
+    print("Total params:", total_params)
+    print("Trainable params:", trainable_params)
+    print("Feature dim:", feature_dim)
 
-best_acc = 0
+    best_acc = 0
 
-history = {
-    "train_loss": [],
-    "val_loss":   [],
-    "val_acc":    [],
-}
+    history = {
+        "train_loss": [],
+        "val_loss": [],
+        "val_acc": [],
+    }
 
-for epoch in range(EPOCHS):
+    for epoch in range(EPOCHS):
+        model.train()
+        total_loss = 0
 
-    model.train()
-    total_loss = 0
-
-    for x, y in train_loader:
-        x, y = x.to(device), y.to(device)
-
-        logits = model(x)
-        loss   = criterion(logits, y)
-
-        optimizer.zero_grad()
-        loss.backward()
-        optimizer.step()
-
-        total_loss += loss.item()
-
-    train_loss = total_loss / len(train_loader)
-
-    # Validacao
-    model.eval()
-    correct  = 0
-    total    = 0
-    val_loss = 0
-
-    with torch.no_grad():
-        for x, y in val_loader:
+        for x, y in train_loader:
             x, y = x.to(device), y.to(device)
 
             logits = model(x)
-            loss   = criterion(logits, y)
+            loss = criterion(logits, y)
 
-            val_loss += loss.item()
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
 
-            preds    = torch.argmax(logits, dim=1)
-            correct += (preds == y).sum().item()
-            total   += y.size(0)
+            total_loss += loss.item()
 
-    val_loss = val_loss / len(val_loader)
-    val_acc  = correct / total
+        train_loss = total_loss / len(train_loader)
 
-    history["train_loss"].append(train_loss)
-    history["val_loss"].append(val_loss)
-    history["val_acc"].append(val_acc)
+        model.eval()
+        correct = 0
+        total = 0
+        val_loss = 0
 
-    if val_acc > best_acc:
-        best_acc = val_acc
-        torch.save(
-            model.state_dict(),
-            f"Paths/best_linear_probe_offline_{BACKBONE_NAME}.pth"
+        with torch.no_grad():
+            for x, y in val_loader:
+                x, y = x.to(device), y.to(device)
+
+                logits = model(x)
+                loss = criterion(logits, y)
+
+                val_loss += loss.item()
+
+                preds = torch.argmax(logits, dim=1)
+                correct += (preds == y).sum().item()
+                total += y.size(0)
+
+        val_loss = val_loss / len(val_loader)
+        val_acc = correct / total
+
+        history["train_loss"].append(train_loss)
+        history["val_loss"].append(val_loss)
+        history["val_acc"].append(val_acc)
+
+        if val_acc > best_acc:
+            best_acc = val_acc
+            torch.save(
+                model.state_dict(),
+                f"Paths/best_linear_probe_offline_{backbone_name}.pth"
+            )
+
+        print(
+            f"Epoch {epoch+1} | "
+            f"Train Loss: {train_loss:.4f} | "
+            f"Val Loss: {val_loss:.4f} | "
+            f"Val Acc: {val_acc:.4f}"
         )
 
-    print(
-        f"Epoch {epoch+1} | "
-        f"Train Loss: {train_loss:.4f} | "
-        f"Val Loss: {val_loss:.4f} | "
-        f"Val Acc: {val_acc:.4f}"
+    model.load_state_dict(
+        torch.load(f"Paths/best_linear_probe_offline_{backbone_name}.pth", map_location=device)
+    )
+    model.eval()
+
+    correct = 0
+    total = 0
+
+    with torch.no_grad():
+        for x, y in test_loader:
+            x, y = x.to(device), y.to(device)
+
+            logits = model(x)
+            preds = torch.argmax(logits, dim=1)
+            correct += (preds == y).sum().item()
+            total += y.size(0)
+
+    test_acc = correct / total
+
+    test_preds, test_labels_cpu = collect_predictions(model, test_loader, device)
+    test_metrics = compute_classification_metrics(test_preds, test_labels_cpu, NUM_CLASSES)
+
+    torch.save(
+        history,
+        f"Paths/history_linear_probe_offline_{backbone_name}.pt"
     )
 
-# Avaliação final no teste — carrega o melhor modelo salvo
-model.load_state_dict(
-    torch.load(f"Paths/best_linear_probe_offline_{BACKBONE_NAME}.pth", map_location=device)
-)
-model.eval()
+    report_data = {
+        "run_name": backbone_name,
+        "experiment_type": "single_backbone_offline",
+        "model_name": backbone_name,
+        "backbone_names": [backbone_name],
+        "feature_dim": feature_dim,
+        "linear_probe_total_params": total_params,
+        "linear_probe_trainable_params": trainable_params,
+        "manual_fields": {
+            "feature_extraction_time": "PREENCHER_MANUALMENTE",
+            "backbone_total_params": "PREENCHER_MANUALMENTE",
+            "backbone_trainable_params": "PREENCHER_MANUALMENTE",
+            "notes": "Adicionar aqui detalhes extras do experimento, se necessario.",
+        },
+        "final_train_loss": history["train_loss"][-1],
+        "final_val_loss": history["val_loss"][-1],
+        "best_val_acc": best_acc,
+        "test_acc": test_acc,
+        "test_metrics": test_metrics,
+    }
 
-correct = 0
-total   = 0
+    write_detailed_report(report_data, report_path, report_json_path)
+    append_summary_row(report_data)
 
-with torch.no_grad():
-    for x, y in test_loader:
-        x, y = x.to(device), y.to(device)
+    print(f"\nBest Validation Accuracy: {best_acc:.4f}")
+    print(f"Test Accuracy:            {test_acc:.4f}")
+    print(f"Report saved to:          {report_path}")
+    print(f"JSON report saved to:     {report_json_path}")
 
-        logits   = model(x)
-        preds    = torch.argmax(logits, dim=1)
-        correct += (preds == y).sum().item()
-        total   += y.size(0)
 
-test_acc = correct / total
-
-# Salva o histórico de treino para plotar depois
-torch.save(
-    history,
-    f"Paths/history_linear_probe_offline_{BACKBONE_NAME}.pt"
-)
-
-print(f"\nBest Validation Accuracy: {best_acc:.4f}")
-print(f"Test Accuracy:            {test_acc:.4f}")
+if __name__ == "__main__":
+    main()
