@@ -1,4 +1,4 @@
-from src.utils.factory import get_backbone
+from src.utils.factory import GLOBAL_BACKBONE_DEFAULT, get_backbone, get_global_backbone
 
 nomes = [
     "resnet50_softcon",
@@ -16,4 +16,8 @@ for nome in nomes:
     print(f"{nome}: {params:,} params")
     total += params
 
+global_backbone = get_global_backbone()
+global_params = sum(p.numel() for p in global_backbone.parameters())
+
+print(f"\nglobal_default ({', '.join(GLOBAL_BACKBONE_DEFAULT)}): {global_params:,} params")
 print(f"\nTotal agregado: {total:,} params")

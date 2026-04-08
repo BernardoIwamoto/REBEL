@@ -1,5 +1,6 @@
 import os
 import random
+from xml.parsers.expat import model
 import numpy as np
 
 import torch
@@ -16,7 +17,7 @@ from src.utils.experiment_reporting import (
 
 BATCH_SIZE = 128
 EPOCHS = 60
-LR = 1e-3
+LR = 3e-3
 NUM_CLASSES = 10
 SEED = 42
 
@@ -104,7 +105,7 @@ def main():
     model = nn.Linear(feature_dim, NUM_CLASSES).to(device)
 
     criterion = nn.CrossEntropyLoss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=LR)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=1e-4)
 
     total_params = sum(p.numel() for p in model.parameters())
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)

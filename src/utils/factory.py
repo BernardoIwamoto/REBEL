@@ -22,6 +22,23 @@ from src.backbones.resnet50_decur import ResNet50S2DECUR
 from src.backbones.resnet18_moco import ResNet18S2MOCO
 
 
+GLOBAL_BACKBONE_DEFAULT = [
+    "vit_14_small_dino_softcon",
+    "vit_16_small_fgmae",
+    "resnet18_moco",
+    "vit_16_small_mae",
+    "vit_16_dino",
+    "resnet50_softcon",
+]
+
+
+def get_global_backbone(backbone_names=None):
+    from src.models.global_backbone import GlobalBackbone
+
+    backbone_names = backbone_names or GLOBAL_BACKBONE_DEFAULT
+    return GlobalBackbone(backbone_names)
+
+
 
 
 def get_backbone(name: str):
