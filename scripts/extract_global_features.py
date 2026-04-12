@@ -1,3 +1,4 @@
+import argparse
 import time
 
 import kornia.augmentation as K
@@ -6,6 +7,7 @@ from torch.utils.data import DataLoader
 from torchgeo.datasets import EuroSAT
 
 from src.models.global_backbone import GlobalBackbone
+from src.utils.tracking import build_emissions_tracker
 
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
@@ -22,6 +24,16 @@ BACKBONE_NAMES = [
 ]
 
 RUN_NAME = "__".join(BACKBONE_NAMES)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--use-codecarbon",
+        action="store_true",
+        help="Ativa CodeCarbon se a biblioteca estiver instalada.",
+    )
+    return parser.parse_args()
 
 
 def extract_split(backbone, dataloader, split_name):
@@ -59,6 +71,16 @@ def extract_split(backbone, dataloader, split_name):
 
 
 def main():
+    args = parse_args()
+    tracker = build_emissions_tracker(
+        enabled=args.use_codecarbon,
+        output_dir="Paths",
+        project_name=f"extract_global_features_{RUN_NAME}",
+    )
+
+    if tracker is not None:
+        tracker.start()
+
     train_dataset = EuroSAT(
         root="data",
         split="train",
@@ -90,6 +112,10 @@ def main():
     extract_split(backbone, train_loader, "train")
     extract_split(backbone, val_loader, "val")
     extract_split(backbone, test_loader, "test")
+
+    emissions = tracker.stop() if tracker is not None else None
+    if emissions is not None:
+        print(f"CodeCarbon emissions (kg CO2eq): {emissions}")
 
 
 if __name__ == "__main__":

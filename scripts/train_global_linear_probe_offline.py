@@ -1,6 +1,6 @@
 import os
+import argparse
 import random
-from xml.parsers.expat import model
 import numpy as np
 
 import torch
@@ -13,11 +13,12 @@ from src.utils.experiment_reporting import (
     compute_classification_metrics,
     write_detailed_report,
 )
+from src.utils.tracking import build_emissions_tracker
 
 
 BATCH_SIZE = 128
 EPOCHS = 60
-LR = 3e-3
+LR = 1e-3
 NUM_CLASSES = 10
 SEED = 42
 
@@ -42,6 +43,16 @@ def set_seed(seed=42):
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--use-codecarbon",
+        action="store_true",
+        help="Ativa CodeCarbon se a biblioteca estiver instalada.",
+    )
+    return parser.parse_args()
 
 
 def load_split(split_name):
@@ -76,9 +87,18 @@ def evaluate(model, loader, criterion, device):
 
 
 def main():
+    args = parse_args()
     set_seed(SEED)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    tracker = build_emissions_tracker(
+        enabled=args.use_codecarbon,
+        output_dir="Paths",
+        project_name=f"train_global_linear_probe_offline_{RUN_NAME}",
+    )
+
+    if tracker is not None:
+        tracker.start()
 
     train_features, train_labels = load_split("train")
     val_features, val_labels = load_split("val")
@@ -105,7 +125,7 @@ def main():
     model = nn.Linear(feature_dim, NUM_CLASSES).to(device)
 
     criterion = nn.CrossEntropyLoss()
-    optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=1e-4)
+    optimizer = torch.optim.Adam(model.parameters(), lr=LR)
 
     total_params = sum(p.numel() for p in model.parameters())
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -215,10 +235,14 @@ def main():
     write_detailed_report(report_data, REPORT_PATH, REPORT_JSON_PATH)
     append_summary_row(report_data)
 
+    emissions = tracker.stop() if tracker is not None else None
+
     print(f"\nBest Validation Accuracy: {best_acc:.4f}")
     print(f"Test Accuracy:            {test_acc:.4f}")
     print(f"Report saved to:          {REPORT_PATH}")
     print(f"JSON report saved to:     {REPORT_JSON_PATH}")
+    if emissions is not None:
+        print(f"CodeCarbon emissions (kg CO2eq): {emissions}")
 
 
 if __name__ == "__main__":

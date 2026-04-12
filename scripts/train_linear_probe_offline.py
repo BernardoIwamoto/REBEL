@@ -13,6 +13,7 @@ from src.utils.experiment_reporting import (
     compute_classification_metrics,
     write_detailed_report,
 )
+from src.utils.tracking import build_emissions_tracker
 
 # CONFIG
 
@@ -37,6 +38,11 @@ def parse_args():
         default="resnet18_moco",
         help="Nome do backbone cujas features ja foram extraidas.",
     )
+    parser.add_argument(
+        "--use-codecarbon",
+        action="store_true",
+        help="Ativa CodeCarbon se a biblioteca estiver instalada.",
+    )
     return parser.parse_args()
 
 
@@ -49,6 +55,14 @@ def main():
     set_seed(SEED)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    tracker = build_emissions_tracker(
+        enabled=args.use_codecarbon,
+        output_dir="Paths",
+        project_name=f"train_linear_probe_offline_{backbone_name}",
+    )
+
+    if tracker is not None:
+        tracker.start()
 
     train_features = torch.load(os.path.join(FEATURES_DIR, f"features_{backbone_name}_train.pt"))
     train_labels = torch.load(os.path.join(FEATURES_DIR, f"labels_{backbone_name}_train.pt"))
@@ -198,10 +212,14 @@ def main():
     write_detailed_report(report_data, report_path, report_json_path)
     append_summary_row(report_data)
 
+    emissions = tracker.stop() if tracker is not None else None
+
     print(f"\nBest Validation Accuracy: {best_acc:.4f}")
     print(f"Test Accuracy:            {test_acc:.4f}")
     print(f"Report saved to:          {report_path}")
     print(f"JSON report saved to:     {report_json_path}")
+    if emissions is not None:
+        print(f"CodeCarbon emissions (kg CO2eq): {emissions}")
 
 
 if __name__ == "__main__":

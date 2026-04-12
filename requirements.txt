@@ -16,6 +16,7 @@ tqdm
 pyyaml
 matplotlib
 seaborn
+codecarbon
 
 # Dev
 ipykernel

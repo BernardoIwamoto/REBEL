@@ -22,6 +22,31 @@ from src.backbones.resnet50_decur import ResNet50S2DECUR
 from src.backbones.resnet18_moco import ResNet18S2MOCO
 
 
+ALL_BACKBONE_NAMES = [
+    "resnet18_moco",
+    "resnet50_closp",
+    "resnet50_decur",
+    "resnet50_dino",
+    "resnet50_geoclosp",
+    "resnet50_moco",
+    "resnet50_softcon",
+    "vit_14_base_dino_softcon",
+    "vit_14_huge_fgmae",
+    "vit_14_huge_mae",
+    "vit_14_small_dino_softcon",
+    "vit_16_closp",
+    "vit_16_dino",
+    "vit_16_fgmae",
+    "vit_16_large_closp",
+    "vit_16_large_fgmae",
+    "vit_16_large_mae",
+    "vit_16_mae",
+    "vit_16_moco",
+    "vit_16_small_fgmae",
+    "vit_16_small_mae",
+]
+
+
 GLOBAL_BACKBONE_DEFAULT = [
     "vit_14_small_dino_softcon",
     "vit_16_small_fgmae",
