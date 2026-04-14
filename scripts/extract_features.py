@@ -21,6 +21,11 @@ def parse_args():
         action="store_true",
         help="Ativa CodeCarbon se a biblioteca estiver instalada.",
     )
+    parser.add_argument(
+        "--compile",
+        action="store_true",
+        help="Usa torch.compile no backbone antes da extracao.",
+    )
     return parser.parse_args()
 
 def extract_split(backbone, dataloader, split_name):
@@ -85,6 +90,8 @@ def main():
     val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
     backbone = get_backbone(BACKBONE_NAME).to(DEVICE)
+    if args.compile:
+        backbone = torch.compile(backbone)
 
     extract_split(backbone, train_loader, "train")
     extract_split(backbone, val_loader, "val")
@@ -98,6 +105,8 @@ def main():
     test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
     backbone = get_backbone(BACKBONE_NAME).to(DEVICE)
+    if args.compile:
+        backbone = torch.compile(backbone)
 
     extract_split(backbone, test_loader, "test")
 

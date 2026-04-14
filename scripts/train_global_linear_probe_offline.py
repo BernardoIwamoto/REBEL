@@ -31,11 +31,19 @@ BACKBONE_NAMES = [
     "vit_16_small_mae",
     "vit_16_dino",
     "resnet50_softcon",
+    "resnet50_moco",
+    "resnet50_closp",
+    "resnet50_geoclosp",
+    "resnet50_decur",
+    "vit_16_moco",
+    "vit_16_closp",
+    "resnet50_dino",
 ]
 
-RUN_NAME = "__".join(BACKBONE_NAMES)
-REPORT_PATH = f"Paths/report_global_linear_probe_offline_{RUN_NAME}.txt"
-REPORT_JSON_PATH = f"Paths/report_global_linear_probe_offline_{RUN_NAME}.json"
+FEATURES_RUN_NAME = "__".join(BACKBONE_NAMES)
+EXPERIMENT_NAME = "global_extended_backbones"
+REPORT_PATH = f"Paths/report_global_linear_probe_offline_{EXPERIMENT_NAME}.txt"
+REPORT_JSON_PATH = f"Paths/report_global_linear_probe_offline_{EXPERIMENT_NAME}.json"
 
 
 def set_seed(seed=42):
@@ -57,10 +65,10 @@ def parse_args():
 
 def load_split(split_name):
     features = torch.load(
-        os.path.join(FEATURES_DIR, f"features_global_{RUN_NAME}_{split_name}.pt")
+        os.path.join(FEATURES_DIR, f"features_global_{FEATURES_RUN_NAME}_{split_name}.pt")
     )
     labels = torch.load(
-        os.path.join(FEATURES_DIR, f"labels_global_{RUN_NAME}_{split_name}.pt")
+        os.path.join(FEATURES_DIR, f"labels_global_{FEATURES_RUN_NAME}_{split_name}.pt")
     )
     return features, labels
 
@@ -94,7 +102,7 @@ def main():
     tracker = build_emissions_tracker(
         enabled=args.use_codecarbon,
         output_dir="Paths",
-        project_name=f"train_global_linear_probe_offline_{RUN_NAME}",
+        project_name=f"train_global_linear_probe_offline_{EXPERIMENT_NAME}",
     )
 
     if tracker is not None:
@@ -130,7 +138,7 @@ def main():
     total_params = sum(p.numel() for p in model.parameters())
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
-    print("Run name:", RUN_NAME)
+    print("Run name:", EXPERIMENT_NAME)
     print("Feature dim:", feature_dim)
     print("Total params:", total_params)
     print("Trainable params:", trainable_params)
@@ -171,7 +179,7 @@ def main():
             best_acc = val_acc
             torch.save(
                 model.state_dict(),
-                f"Paths/best_global_linear_probe_offline_{RUN_NAME}.pth",
+                f"Paths/best_global_linear_probe_offline_{EXPERIMENT_NAME}.pth",
             )
 
         print(
@@ -183,7 +191,7 @@ def main():
 
     model.load_state_dict(
         torch.load(
-            f"Paths/best_global_linear_probe_offline_{RUN_NAME}.pth",
+            f"Paths/best_global_linear_probe_offline_{EXPERIMENT_NAME}.pth",
             map_location=device,
         )
     )
@@ -208,11 +216,11 @@ def main():
 
     torch.save(
         history,
-        f"Paths/history_global_linear_probe_offline_{RUN_NAME}.pt",
+        f"Paths/history_global_linear_probe_offline_{EXPERIMENT_NAME}.pt",
     )
 
     report_data = {
-        "run_name": RUN_NAME,
+        "run_name": EXPERIMENT_NAME,
         "experiment_type": "global_offline",
         "model_name": "global_backbone",
         "backbone_names": BACKBONE_NAMES,

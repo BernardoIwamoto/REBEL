@@ -21,9 +21,16 @@ BACKBONE_NAMES = [
     "vit_16_small_mae",
     "vit_16_dino",
     "resnet50_softcon",
+    "resnet50_moco",
+    "resnet50_closp",
+    "resnet50_geoclosp",
+    "resnet50_decur",
+    "vit_16_moco",
+    "vit_16_closp",
+    "resnet50_dino",
 ]
 
-RUN_NAME = "__".join(BACKBONE_NAMES)
+EXPERIMENT_NAME = "global_all_smaller_backbones"
 
 
 def parse_args():
@@ -32,6 +39,11 @@ def parse_args():
         "--use-codecarbon",
         action="store_true",
         help="Ativa CodeCarbon se a biblioteca estiver instalada.",
+    )
+    parser.add_argument(
+        "--compile",
+        action="store_true",
+        help="Usa torch.compile no backbone global antes da extracao.",
     )
     return parser.parse_args()
 
@@ -61,8 +73,8 @@ def extract_split(backbone, dataloader, split_name):
     features = torch.cat(features)
     labels = torch.cat(labels)
 
-    torch.save(features, f"{FEATURES_DIR}/features_global_{RUN_NAME}_{split_name}.pt")
-    torch.save(labels, f"{FEATURES_DIR}/labels_global_{RUN_NAME}_{split_name}.pt")
+    torch.save(features, f"{FEATURES_DIR}/features_global_{EXPERIMENT_NAME}_{split_name}.pt")
+    torch.save(labels, f"{FEATURES_DIR}/labels_global_{EXPERIMENT_NAME}_{split_name}.pt")
 
     print(f"{split_name} saved:")
     print(f"  Features: {features.shape}")
@@ -75,7 +87,7 @@ def main():
     tracker = build_emissions_tracker(
         enabled=args.use_codecarbon,
         output_dir="Paths",
-        project_name=f"extract_global_features_{RUN_NAME}",
+        project_name=f"extract_global_features_{EXPERIMENT_NAME}",
     )
 
     if tracker is not None:
@@ -104,6 +116,8 @@ def main():
     test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
     backbone = GlobalBackbone(BACKBONE_NAMES).to(DEVICE)
+    if args.compile:
+        backbone = torch.compile(backbone)
 
     print("Backbones:", ", ".join(BACKBONE_NAMES))
     print("Feature dims:", backbone.feature_dims)
