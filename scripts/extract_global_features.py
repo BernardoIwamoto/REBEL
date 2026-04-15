@@ -18,19 +18,19 @@ BACKBONE_NAMES = [
     "vit_14_small_dino_softcon",
     "vit_16_small_fgmae",
     "resnet18_moco",
-    "vit_16_small_mae",
+    #"vit_16_small_mae",
     "vit_16_dino",
     "resnet50_softcon",
-    "resnet50_moco",
-    "resnet50_closp",
-    "resnet50_geoclosp",
-    "resnet50_decur",
-    "vit_16_moco",
-    "vit_16_closp",
-    "resnet50_dino",
+    # "resnet50_moco",
+    # "resnet50_closp",
+    # "resnet50_geoclosp",
+    # "resnet50_decur",
+    # "vit_16_moco",
+    # "vit_16_closp",
+    # "resnet50_dino",
 ]
 
-EXPERIMENT_NAME = "global_all_smaller_backbones"
+EXPERIMENT_NAME = "global_vit14smallsoftcon_vit16smallfgmae_resnet18moco_vit16dino_resnet50softcon"
 
 
 def parse_args():

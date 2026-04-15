@@ -28,20 +28,20 @@ BACKBONE_NAMES = [
     "vit_14_small_dino_softcon",
     "vit_16_small_fgmae",
     "resnet18_moco",
-    "vit_16_small_mae",
+    #"vit_16_small_mae",
     "vit_16_dino",
     "resnet50_softcon",
-    "resnet50_moco",
-    "resnet50_closp",
-    "resnet50_geoclosp",
-    "resnet50_decur",
-    "vit_16_moco",
-    "vit_16_closp",
-    "resnet50_dino",
+    # "resnet50_moco",
+    # "resnet50_closp",
+    # "resnet50_geoclosp",
+    # "resnet50_decur",
+    # "vit_16_moco",
+    # "vit_16_closp",
+    # "resnet50_dino",
 ]
 
-FEATURES_RUN_NAME = "__".join(BACKBONE_NAMES)
-EXPERIMENT_NAME = "global_extended_backbones"
+FEATURES_RUN_NAME = "global_vit14smallsoftcon_vit16smallfgmae_resnet18moco_vit16dino_resnet50softcon"
+EXPERIMENT_NAME = "global_vit14smallsoftcon_vit16smallfgmae_resnet18moco_vit16dino_resnet50softcon"
 REPORT_PATH = f"Paths/report_global_linear_probe_offline_{EXPERIMENT_NAME}.txt"
 REPORT_JSON_PATH = f"Paths/report_global_linear_probe_offline_{EXPERIMENT_NAME}.json"
 

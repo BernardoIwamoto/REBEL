@@ -102,6 +102,19 @@ def build_model(args, device):
     return model, model_name, backbone_names
 
 
+def build_report_name(args, model_name, backbone_names):
+    if args.model_type == "single":
+        return model_name
+
+    if backbone_names == GLOBAL_BACKBONE_DEFAULT:
+        return "global_default_backbones"
+
+    if len(backbone_names) >= 10:
+        return "global_extended_backbones"
+
+    return f"global_{len(backbone_names)}_backbones"
+
+
 def run_benchmark(model, loader, device, warmup_batches: int):
     resize = K.Resize((224, 224))
 
@@ -160,13 +173,14 @@ def main():
     loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=False)
 
     model, model_name, backbone_names = build_model(args, device)
+    report_model_name = build_report_name(args, model_name, backbone_names)
     flops = measure_flops(model, args.batch_size, device)
     gflops = flops / 1e9
 
     tracker = build_emissions_tracker(
         enabled=args.use_codecarbon,
         output_dir=str(REPORTS_DIR),
-        project_name=f"inference_{args.model_type}_{model_name}",
+        project_name=f"inference_{args.model_type}_{report_model_name}",
     )
 
     if tracker is not None:
@@ -213,6 +227,7 @@ def main():
     report = {
         "model_type": args.model_type,
         "model_name": model_name,
+        "report_model_name": report_model_name,
         "backbone_names": backbone_names,
         "device": str(device),
         "num_images_requested": args.num_images,
@@ -234,7 +249,7 @@ def main():
     }
 
     compile_suffix = "compiled" if args.compile else "eager"
-    report_name = f"inference_{args.model_type}_{model_name}_{compile_suffix}_{args.num_images}imgs"
+    report_name = f"inference_{args.model_type}_{report_model_name}_{compile_suffix}_{args.num_images}imgs"
     report_json_path = REPORTS_DIR / f"{report_name}.json"
     report_txt_path = REPORTS_DIR / f"{report_name}.txt"
 

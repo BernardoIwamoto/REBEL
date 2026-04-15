@@ -37,19 +37,27 @@ def select_best_experiments(rows):
 
 
 def load_inference_reports():
-    reports = {}
+    reports_by_name = {}
+    reports_by_backbones = {}
 
     for path in PATHS_DIR.glob("inference_*.json"):
         with open(path, encoding="utf-8") as f:
             report = json.load(f)
 
         model_name = report["model_name"]
-        current = reports.get(model_name)
+        report_model_name = report.get("report_model_name", model_name)
+        backbone_signature = "|".join(report.get("backbone_names", []))
 
+        for key in {model_name, report_model_name}:
+            current = reports_by_name.get(key)
+            if current is None or report["num_images_measured"] > current["num_images_measured"]:
+                reports_by_name[key] = report
+
+        current = reports_by_backbones.get(backbone_signature)
         if current is None or report["num_images_measured"] > current["num_images_measured"]:
-            reports[model_name] = report
+            reports_by_backbones[backbone_signature] = report
 
-    return reports
+    return reports_by_name, reports_by_backbones
 
 
 def load_backbone_params():
@@ -65,17 +73,23 @@ def load_backbone_params():
     }
 
 
-def build_rows(best_experiments, inference_reports, backbone_params):
+def build_rows(best_experiments, inference_reports_by_name, inference_reports_by_backbones, backbone_params):
     rows = []
 
     for run_name, row in sorted(best_experiments.items()):
-        inference = inference_reports.get(run_name)
+        backbone_signature = row["backbones"]
+        inference = inference_reports_by_name.get(run_name)
+        if inference is None:
+            inference = inference_reports_by_backbones.get(backbone_signature)
 
         rows.append({
             "run_name": run_name,
             "feature_dim": row["feature_dim"],
             "backbones": row["backbones"],
-            "backbone_total_params": backbone_params.get(run_name, row["backbone_total_params"]),
+            "backbone_total_params": backbone_params.get(
+                run_name,
+                backbone_params.get(backbone_signature.replace("|", "__"), row["backbone_total_params"])
+            ),
             "best_val_acc": row["best_val_acc"],
             "test_acc": row["test_acc"],
             "flops_per_forward": inference["flops_per_forward"] if inference else "",
@@ -161,9 +175,9 @@ def write_markdown(rows):
 def main():
     experiment_rows = load_experiment_rows()
     best_experiments = select_best_experiments(experiment_rows)
-    inference_reports = load_inference_reports()
+    inference_reports_by_name, inference_reports_by_backbones = load_inference_reports()
     backbone_params = load_backbone_params()
-    rows = build_rows(best_experiments, inference_reports, backbone_params)
+    rows = build_rows(best_experiments, inference_reports_by_name, inference_reports_by_backbones, backbone_params)
 
     rows.sort(
         key=lambda row: float(row["test_acc"]) if row["test_acc"] not in ("", None) else -1,

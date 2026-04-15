@@ -1,5 +1,7 @@
 import argparse
+import json
 import time
+from pathlib import Path
 
 import kornia.augmentation as K
 import torch
@@ -12,10 +14,17 @@ from src.utils.tracking import build_emissions_tracker
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 BATCH_SIZE = 64
 BACKBONE_NAME = "vit_16_dino"  
+FEATURES_DIR = "features"
+REPORTS_DIR = Path("Paths")
 
 
 def parse_args():
     parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--backbone-name",
+        default=BACKBONE_NAME,
+        help="Nome do backbone cujas features serao extraidas.",
+    )
     parser.add_argument(
         "--use-codecarbon",
         action="store_true",
@@ -28,7 +37,7 @@ def parse_args():
     )
     return parser.parse_args()
 
-def extract_split(backbone, dataloader, split_name):
+def extract_split(backbone, dataloader, split_name, backbone_name):
     features = []
     labels = []
 
@@ -54,21 +63,70 @@ def extract_split(backbone, dataloader, split_name):
     features = torch.cat(features)
     labels = torch.cat(labels)
 
-    torch.save(features, f"features/features_{BACKBONE_NAME}_{split_name}.pt")
-    torch.save(labels, f"features/labels_{BACKBONE_NAME}_{split_name}.pt")
+    Path(FEATURES_DIR).mkdir(exist_ok=True)
+    torch.save(features, f"{FEATURES_DIR}/features_{backbone_name}_{split_name}.pt")
+    torch.save(labels, f"{FEATURES_DIR}/labels_{backbone_name}_{split_name}.pt")
 
     print(f"{split_name} saved:")
     print(f"  Features: {features.shape}")
     print(f"  Labels:   {labels.shape}")
     print(f"  Tempo:    {elapsed:.2f}s ({elapsed/60:.2f} min)")
 
+    return {
+        "split_name": split_name,
+        "features_shape": list(features.shape),
+        "labels_shape": list(labels.shape),
+        "elapsed_seconds": elapsed,
+        "elapsed_minutes": elapsed / 60.0,
+    }
+
+
+def save_report(backbone_name, report_data):
+    REPORTS_DIR.mkdir(exist_ok=True)
+    report_path = REPORTS_DIR / f"extract_features_{backbone_name}.json"
+
+    with open(report_path, "w", encoding="utf-8") as f:
+        json.dump(report_data, f, indent=2)
+
+    total_seconds = (
+        report_data["splits"]["train"]["elapsed_seconds"]
+        + report_data["splits"]["val"]["elapsed_seconds"]
+        + report_data["splits"]["test"]["elapsed_seconds"]
+    )
+
+    summary_path = REPORTS_DIR / "extract_features_summary.csv"
+    row = {
+        "backbone_name": backbone_name,
+        "train_seconds": report_data["splits"]["train"]["elapsed_seconds"],
+        "val_seconds": report_data["splits"]["val"]["elapsed_seconds"],
+        "test_seconds": report_data["splits"]["test"]["elapsed_seconds"],
+        "train_minutes": report_data["splits"]["train"]["elapsed_minutes"],
+        "val_minutes": report_data["splits"]["val"]["elapsed_minutes"],
+        "test_minutes": report_data["splits"]["test"]["elapsed_minutes"],
+        "total_seconds": total_seconds,
+        "total_minutes": total_seconds / 60.0,
+        "device": report_data["device"],
+        "compiled": report_data["compiled"],
+    }
+
+    fieldnames = list(row.keys())
+    write_header = not summary_path.exists()
+
+    import csv
+    with open(summary_path, "a", newline="", encoding="utf-8") as csvfile:
+        writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+        if write_header:
+            writer.writeheader()
+        writer.writerow(row)
+
 
 def main():
     args = parse_args()
+    backbone_name = args.backbone_name
     tracker = build_emissions_tracker(
         enabled=args.use_codecarbon,
         output_dir="Paths",
-        project_name=f"extract_features_{BACKBONE_NAME}",
+        project_name=f"extract_features_{backbone_name}",
     )
 
     if tracker is not None:
@@ -89,12 +147,16 @@ def main():
     train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=False)
     val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
-    backbone = get_backbone(BACKBONE_NAME).to(DEVICE)
+    backbone = get_backbone(backbone_name).to(DEVICE)
     if args.compile:
         backbone = torch.compile(backbone)
 
-    extract_split(backbone, train_loader, "train")
-    extract_split(backbone, val_loader, "val")
+    print("Backbone:", backbone_name)
+    print("Device:", DEVICE)
+    print("torch.compile:", args.compile)
+
+    train_report = extract_split(backbone, train_loader, "train", backbone_name)
+    val_report = extract_split(backbone, val_loader, "val", backbone_name)
 
     test_dataset = EuroSAT(
         root="data",
@@ -104,13 +166,26 @@ def main():
 
     test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
-    backbone = get_backbone(BACKBONE_NAME).to(DEVICE)
+    backbone = get_backbone(backbone_name).to(DEVICE)
     if args.compile:
         backbone = torch.compile(backbone)
 
-    extract_split(backbone, test_loader, "test")
+    test_report = extract_split(backbone, test_loader, "test", backbone_name)
 
     emissions = tracker.stop() if tracker is not None else None
+    report_data = {
+        "backbone_name": backbone_name,
+        "device": DEVICE,
+        "compiled": args.compile,
+        "emissions_kg_co2eq": emissions,
+        "splits": {
+            "train": train_report,
+            "val": val_report,
+            "test": test_report,
+        },
+    }
+    save_report(backbone_name, report_data)
+
     if emissions is not None:
         print(f"CodeCarbon emissions (kg CO2eq): {emissions}")
 
