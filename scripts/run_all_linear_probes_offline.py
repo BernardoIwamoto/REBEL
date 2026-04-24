@@ -15,18 +15,25 @@ def parse_args():
         nargs="*",
         help="Lista opcional de backbones para rodar. Se vazio, descobre automaticamente pelas features extraidas.",
     )
+    parser.add_argument(
+        "--dataset",
+        default="eurosat",
+        help="Dataset das features extraidas.",
+    )
     return parser.parse_args()
 
 
-def discover_backbones():
+def discover_backbones(dataset_name: str):
     names = []
+    dataset_name = dataset_name.lower()
+    prefix = "features_" if dataset_name == "eurosat" else f"features_{dataset_name}_"
 
-    for path in sorted(FEATURES_DIR.glob(f"features_*{TRAIN_SUFFIX}")):
-        name = path.name[len("features_"):-len(TRAIN_SUFFIX)]
+    for path in sorted(FEATURES_DIR.glob(f"{prefix}*{TRAIN_SUFFIX}")):
+        name = path.name[len(prefix):-len(TRAIN_SUFFIX)]
         if name.startswith("global_"):
             continue
-        val_path = FEATURES_DIR / f"features_{name}_val.pt"
-        test_path = FEATURES_DIR / f"features_{name}_test.pt"
+        val_path = FEATURES_DIR / f"{prefix}{name}_val.pt"
+        test_path = FEATURES_DIR / f"{prefix}{name}_test.pt"
 
         if val_path.exists() and test_path.exists():
             names.append(name)
@@ -36,7 +43,7 @@ def discover_backbones():
 
 def main():
     args = parse_args()
-    backbones = args.backbones if args.backbones else discover_backbones()
+    backbones = args.backbones if args.backbones else discover_backbones(args.dataset)
 
     if not backbones:
         raise SystemExit("Nenhum backbone com features train/val/test foi encontrado em features/.")
@@ -61,6 +68,8 @@ def main():
                 "scripts/train_linear_probe_offline.py",
                 "--backbone-name",
                 backbone_name,
+                "--dataset",
+                args.dataset,
             ],
             check=True,
             env=env,

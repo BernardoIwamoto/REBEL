@@ -3,12 +3,11 @@ import json
 import time
 from pathlib import Path
 
-import kornia.augmentation as K
 import torch
 from torch.profiler import ProfilerActivity, profile
 from torch.utils.data import DataLoader, Subset
-from torchgeo.datasets import EuroSAT
 
+from src.dataset.registry import SUPPORTED_DATASETS, get_dataset_metadata, load_dataset_split
 from src.utils.factory import GLOBAL_BACKBONE_DEFAULT, get_backbone, get_global_backbone
 from src.utils.tracking import build_emissions_tracker
 
@@ -28,6 +27,17 @@ def parse_args():
         "--backbone-name",
         default="resnet50_softcon",
         help="Nome do backbone individual quando --model-type=single.",
+    )
+    parser.add_argument(
+        "--dataset",
+        choices=SUPPORTED_DATASETS,
+        default="eurosat",
+        help="Dataset usado no benchmark.",
+    )
+    parser.add_argument(
+        "--data-root",
+        default=None,
+        help="Root opcional do dataset.",
     )
     parser.add_argument(
         "--num-images",
@@ -71,12 +81,8 @@ def parse_args():
     return parser.parse_args()
 
 
-def load_dataset(split: str, num_images: int):
-    dataset = EuroSAT(
-        root="data",
-        split=split,
-        download=True,
-    )
+def load_dataset(dataset_name: str, split: str, num_images: int, root: str | None):
+    dataset = load_dataset_split(dataset_name, split, root=root)
 
     num_images = min(num_images, len(dataset))
     indices = list(range(num_images))
@@ -115,16 +121,13 @@ def build_report_name(args, model_name, backbone_names):
     return f"global_{len(backbone_names)}_backbones"
 
 
-def run_benchmark(model, loader, device, warmup_batches: int):
-    resize = K.Resize((224, 224))
-
+def run_benchmark(model, loader, device, warmup_batches: int, input_scale_divisor: float):
     warmup_limit = min(warmup_batches, len(loader))
     measured_batches = max(len(loader) - warmup_limit, 0)
 
     with torch.no_grad():
         for batch_idx, batch in enumerate(loader):
-            x = batch["image"].float().to(device) / 10000.0
-            x = resize(x)
+            x = batch["image"].float().to(device) / input_scale_divisor
 
             if device.type == "cuda":
                 torch.cuda.synchronize()
@@ -144,10 +147,8 @@ def run_benchmark(model, loader, device, warmup_batches: int):
             yield end - start, x.shape[0], measured_batches
 
 
-def measure_flops(model, batch_size: int, device):
-    dummy = torch.randn(batch_size, 13, 224, 224, device=device)
-    resize = K.Resize((224, 224))
-    dummy = resize(dummy)
+def measure_flops(model, batch_size: int, device, num_input_channels: int):
+    dummy = torch.randn(batch_size, num_input_channels, 224, 224, device=device)
 
     with torch.no_grad():
         with profile(
@@ -169,12 +170,13 @@ def main():
     REPORTS_DIR.mkdir(exist_ok=True)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    dataset = load_dataset(args.split, args.num_images)
+    metadata = get_dataset_metadata(args.dataset)
+    dataset = load_dataset(args.dataset, args.split, args.num_images, args.data_root)
     loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=False)
 
     model, model_name, backbone_names = build_model(args, device)
     report_model_name = build_report_name(args, model_name, backbone_names)
-    flops = measure_flops(model, args.batch_size, device)
+    flops = measure_flops(model, args.batch_size, device, metadata.num_input_channels)
     gflops = flops / 1e9
 
     tracker = build_emissions_tracker(
@@ -192,11 +194,14 @@ def main():
 
     print("Model type:", args.model_type)
     print("Model name:", model_name)
+    print("Dataset:", args.dataset)
+    print("Task:", metadata.task)
     print("Backbones:", ", ".join(backbone_names))
     print("Device:", device)
     print("Num images requested:", args.num_images)
     print("Batch size:", args.batch_size)
     print("Warmup batches:", args.warmup_batches)
+    print("Input scale divisor:", metadata.input_scale_divisor)
     print("FLOPs per forward:", f"{flops:,}")
     print("GFLOPs per forward:", f"{gflops:.6f}")
     print("torch.compile:", args.compile)
@@ -207,6 +212,7 @@ def main():
         loader=loader,
         device=device,
         warmup_batches=args.warmup_batches,
+        input_scale_divisor=metadata.input_scale_divisor,
     ):
         batch_times.append(elapsed)
         measured_images += batch_size
@@ -228,6 +234,8 @@ def main():
         "model_type": args.model_type,
         "model_name": model_name,
         "report_model_name": report_model_name,
+        "dataset_name": args.dataset,
+        "dataset_task": metadata.task,
         "backbone_names": backbone_names,
         "device": str(device),
         "num_images_requested": args.num_images,
@@ -259,6 +267,8 @@ def main():
     lines = [
         f"Model type: {report['model_type']}",
         f"Model name: {report['model_name']}",
+        f"Dataset: {report['dataset_name']}",
+        f"Dataset task: {report['dataset_task']}",
         f"Backbones: {', '.join(report['backbone_names'])}",
         f"Device: {report['device']}",
         f"Split: {report['split']}",

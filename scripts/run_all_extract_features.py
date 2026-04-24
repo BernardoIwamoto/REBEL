@@ -19,6 +19,16 @@ def parse_args():
         help="Lista opcional de backbones para rodar. Se vazio, roda todos os backbones individuais conhecidos.",
     )
     parser.add_argument(
+        "--dataset",
+        default="eurosat",
+        help="Dataset usado na extracao.",
+    )
+    parser.add_argument(
+        "--data-root",
+        default=None,
+        help="Root opcional do dataset.",
+    )
+    parser.add_argument(
         "--compile",
         action="store_true",
         help="Usa torch.compile na extracao.",
@@ -56,9 +66,13 @@ def main():
         cmd = [
             sys.executable,
             "scripts/extract_features.py",
+            "--dataset",
+            args.dataset,
             "--backbone-name",
             backbone_name,
         ]
+        if args.data_root:
+            cmd.extend(["--data-root", args.data_root])
         if args.compile:
             cmd.append("--compile")
         if args.use_codecarbon:

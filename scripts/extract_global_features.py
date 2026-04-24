@@ -1,12 +1,13 @@
 import argparse
 import time
+from pathlib import Path
 
-import kornia.augmentation as K
 import torch
 from torch.utils.data import DataLoader
-from torchgeo.datasets import EuroSAT
 
+from src.dataset.registry import SUPPORTED_DATASETS, get_dataset_metadata, load_dataset_split
 from src.models.global_backbone import GlobalBackbone
+from src.utils.feature_paths import build_global_feature_stem
 from src.utils.tracking import build_emissions_tracker
 
 
@@ -19,7 +20,7 @@ BACKBONE_NAMES = [
     "vit_16_small_fgmae",
     "resnet18_moco",
     #"vit_16_small_mae",
-    "vit_16_dino",
+    #"vit_16_dino",
     "resnet50_softcon",
     # "resnet50_moco",
     # "resnet50_closp",
@@ -30,11 +31,22 @@ BACKBONE_NAMES = [
     # "resnet50_dino",
 ]
 
-EXPERIMENT_NAME = "global_vit14smallsoftcon_vit16smallfgmae_resnet18moco_vit16dino_resnet50softcon"
+EXPERIMENT_NAME = "global_vit14smallsoftcon_vit16smallfgmae_resnet18moco_resnet50softcon"
 
 
 def parse_args():
     parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--dataset",
+        choices=SUPPORTED_DATASETS,
+        default="eurosat",
+        help="Dataset usado na extracao global.",
+    )
+    parser.add_argument(
+        "--data-root",
+        default=None,
+        help="Root opcional do dataset.",
+    )
     parser.add_argument(
         "--use-codecarbon",
         action="store_true",
@@ -48,20 +60,17 @@ def parse_args():
     return parser.parse_args()
 
 
-def extract_split(backbone, dataloader, split_name):
+def extract_split(backbone, dataloader, split_name, feature_stem, target_key, input_scale_divisor):
     features = []
     labels = []
-
-    resize = K.Resize((224, 224))
 
     backbone.eval()
     start = time.time()
 
     with torch.no_grad():
         for batch in dataloader:
-            x = batch["image"].float().to(DEVICE) / 10000.0
-            x = resize(x)
-            y = batch["label"]
+            x = batch["image"].float().to(DEVICE) / input_scale_divisor
+            y = batch[target_key]
 
             z = backbone.forward_features(x)
 
@@ -73,8 +82,9 @@ def extract_split(backbone, dataloader, split_name):
     features = torch.cat(features)
     labels = torch.cat(labels)
 
-    torch.save(features, f"{FEATURES_DIR}/features_global_{EXPERIMENT_NAME}_{split_name}.pt")
-    torch.save(labels, f"{FEATURES_DIR}/labels_global_{EXPERIMENT_NAME}_{split_name}.pt")
+    Path(FEATURES_DIR).mkdir(exist_ok=True)
+    torch.save(features, f"{FEATURES_DIR}/features_global_{feature_stem}_{split_name}.pt")
+    torch.save(labels, f"{FEATURES_DIR}/labels_global_{feature_stem}_{split_name}.pt")
 
     print(f"{split_name} saved:")
     print(f"  Features: {features.shape}")
@@ -84,32 +94,21 @@ def extract_split(backbone, dataloader, split_name):
 
 def main():
     args = parse_args()
+    dataset_name = args.dataset
+    metadata = get_dataset_metadata(dataset_name)
+    feature_stem = build_global_feature_stem(dataset_name, EXPERIMENT_NAME)
     tracker = build_emissions_tracker(
         enabled=args.use_codecarbon,
         output_dir="Paths",
-        project_name=f"extract_global_features_{EXPERIMENT_NAME}",
+        project_name=f"extract_global_features_{feature_stem}",
     )
 
     if tracker is not None:
         tracker.start()
 
-    train_dataset = EuroSAT(
-        root="data",
-        split="train",
-        download=True,
-    )
-
-    val_dataset = EuroSAT(
-        root="data",
-        split="val",
-        download=True,
-    )
-
-    test_dataset = EuroSAT(
-        root="data",
-        split="test",
-        download=True,
-    )
+    train_dataset = load_dataset_split(dataset_name, "train", root=args.data_root)
+    val_dataset = load_dataset_split(dataset_name, "val", root=args.data_root)
+    test_dataset = load_dataset_split(dataset_name, "test", root=args.data_root)
 
     train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=False)
     val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False)
@@ -119,13 +118,16 @@ def main():
     if args.compile:
         backbone = torch.compile(backbone)
 
+    print("Dataset:", dataset_name)
+    print("Task:", metadata.task)
     print("Backbones:", ", ".join(BACKBONE_NAMES))
     print("Feature dims:", backbone.feature_dims)
     print("Concat dim:", backbone.feature_dim)
+    print("Input scale divisor:", metadata.input_scale_divisor)
 
-    extract_split(backbone, train_loader, "train")
-    extract_split(backbone, val_loader, "val")
-    extract_split(backbone, test_loader, "test")
+    extract_split(backbone, train_loader, "train", feature_stem, metadata.target_key, metadata.input_scale_divisor)
+    extract_split(backbone, val_loader, "val", feature_stem, metadata.target_key, metadata.input_scale_divisor)
+    extract_split(backbone, test_loader, "test", feature_stem, metadata.target_key, metadata.input_scale_divisor)
 
     emissions = tracker.stop() if tracker is not None else None
     if emissions is not None:

@@ -64,6 +64,21 @@ def get_global_backbone(backbone_names=None):
     return GlobalBackbone(backbone_names)
 
 
+def is_timm_model_name(name: str) -> bool:
+    try:
+        import timm
+    except ImportError:
+        return False
+
+    return name in timm.list_models(pretrained=True)
+
+
+def get_timm_backbone(name: str):
+    from src.backbones.timm_rgb import TimmRGBBackbone
+
+    return TimmRGBBackbone(name)
+
+
 
 
 def get_backbone(name: str):
@@ -131,6 +146,9 @@ def get_backbone(name: str):
     
     elif name == "resnet18_moco":
         return ResNet18S2MOCO()
+
+    elif is_timm_model_name(name):
+        return get_timm_backbone(name)
     
     else:
         raise ValueError(f"Backbone '{name}' não suportado.")

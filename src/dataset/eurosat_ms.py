@@ -1,25 +1,7 @@
-from torchgeo.datasets import EuroSAT
 from torch.utils.data import random_split
-import torchvision.transforms as T
+from torchgeo.datasets import EuroSAT
 
-import torch.nn.functional as F
-
-class ResizeSample:
-    def __init__(self, size=(224, 224)):
-        self.size = size
-
-    def __call__(self, sample):
-        image = sample["image"]  # (C, H, W)
-
-        image = F.interpolate(
-            image.unsqueeze(0),
-            size=self.size,
-            mode="bilinear",
-            align_corners=False
-        ).squeeze(0)
-
-        sample["image"] = image
-        return sample
+from src.dataset.common import ResizeSample
 
 def load_eurosat_ms(root: str = "data", val_ratio: float = 0.2):
 

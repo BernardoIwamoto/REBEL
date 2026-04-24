@@ -7,19 +7,20 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
+from src.dataset.registry import SUPPORTED_DATASETS
 from src.utils.experiment_reporting import (
     append_summary_row,
     collect_predictions,
     compute_classification_metrics,
     write_detailed_report,
 )
+from src.utils.feature_paths import build_global_feature_stem
 from src.utils.tracking import build_emissions_tracker
 
 
 BATCH_SIZE = 128
 EPOCHS = 60
 LR = 1e-3
-NUM_CLASSES = 10
 SEED = 42
 
 FEATURES_DIR = "features"
@@ -29,7 +30,7 @@ BACKBONE_NAMES = [
     "vit_16_small_fgmae",
     "resnet18_moco",
     #"vit_16_small_mae",
-    "vit_16_dino",
+    #"vit_16_dino",
     "resnet50_softcon",
     # "resnet50_moco",
     # "resnet50_closp",
@@ -40,7 +41,7 @@ BACKBONE_NAMES = [
     # "resnet50_dino",
 ]
 
-FEATURES_RUN_NAME = "global_vit14smallsoftcon_vit16smallfgmae_resnet18moco_vit16dino_resnet50softcon"
+FEATURES_RUN_NAME = "global_vit14smallsoftcon_vit16smallfgmae_resnet18moco_resnet50softcon"
 EXPERIMENT_NAME = "global_vit14smallsoftcon_vit16smallfgmae_resnet18moco_vit16dino_resnet50softcon"
 REPORT_PATH = f"Paths/report_global_linear_probe_offline_{EXPERIMENT_NAME}.txt"
 REPORT_JSON_PATH = f"Paths/report_global_linear_probe_offline_{EXPERIMENT_NAME}.json"
@@ -56,6 +57,12 @@ def set_seed(seed=42):
 def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument(
+        "--dataset",
+        choices=SUPPORTED_DATASETS,
+        default="eurosat",
+        help="Dataset das features globais extraidas.",
+    )
+    parser.add_argument(
         "--use-codecarbon",
         action="store_true",
         help="Ativa CodeCarbon se a biblioteca estiver instalada.",
@@ -63,12 +70,27 @@ def parse_args():
     return parser.parse_args()
 
 
-def load_split(split_name):
+def remap_labels(*label_tensors):
+    unique_values = torch.unique(torch.cat([labels.reshape(-1).long() for labels in label_tensors]))
+    mapping = {int(value.item()): idx for idx, value in enumerate(unique_values)}
+
+    remapped = []
+    for labels in label_tensors:
+        out = torch.empty_like(labels, dtype=torch.long)
+        for original_value, mapped_value in mapping.items():
+            out[labels == original_value] = mapped_value
+        remapped.append(out)
+
+    return remapped, mapping
+
+
+def load_split(dataset_name, split_name):
+    feature_stem = build_global_feature_stem(dataset_name, FEATURES_RUN_NAME)
     features = torch.load(
-        os.path.join(FEATURES_DIR, f"features_global_{FEATURES_RUN_NAME}_{split_name}.pt")
+        os.path.join(FEATURES_DIR, f"features_global_{feature_stem}_{split_name}.pt")
     )
     labels = torch.load(
-        os.path.join(FEATURES_DIR, f"labels_global_{FEATURES_RUN_NAME}_{split_name}.pt")
+        os.path.join(FEATURES_DIR, f"labels_global_{feature_stem}_{split_name}.pt")
     )
     return features, labels
 
@@ -97,20 +119,28 @@ def evaluate(model, loader, criterion, device):
 def main():
     args = parse_args()
     set_seed(SEED)
+    dataset_name = args.dataset
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     tracker = build_emissions_tracker(
         enabled=args.use_codecarbon,
         output_dir="Paths",
-        project_name=f"train_global_linear_probe_offline_{EXPERIMENT_NAME}",
+        project_name=f"train_global_linear_probe_offline_{build_global_feature_stem(dataset_name, EXPERIMENT_NAME)}",
     )
 
     if tracker is not None:
         tracker.start()
 
-    train_features, train_labels = load_split("train")
-    val_features, val_labels = load_split("val")
-    test_features, test_labels = load_split("test")
+    train_features, train_labels = load_split(dataset_name, "train")
+    val_features, val_labels = load_split(dataset_name, "val")
+    test_features, test_labels = load_split(dataset_name, "test")
+
+    (train_labels, val_labels, test_labels), label_mapping = remap_labels(
+        train_labels,
+        val_labels,
+        test_labels,
+    )
+    num_classes = len(label_mapping)
 
     feature_dim = train_features.shape[1]
 
@@ -130,7 +160,7 @@ def main():
         shuffle=False,
     )
 
-    model = nn.Linear(feature_dim, NUM_CLASSES).to(device)
+    model = nn.Linear(feature_dim, num_classes).to(device)
 
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=LR)
@@ -138,10 +168,12 @@ def main():
     total_params = sum(p.numel() for p in model.parameters())
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
+    print("Dataset:", dataset_name)
     print("Run name:", EXPERIMENT_NAME)
     print("Feature dim:", feature_dim)
     print("Total params:", total_params)
     print("Trainable params:", trainable_params)
+    print("Num classes:", num_classes)
 
     best_acc = 0
     history = {
@@ -212,7 +244,7 @@ def main():
     test_acc = correct / total
 
     test_preds, test_labels_cpu = collect_predictions(model, test_loader, device)
-    test_metrics = compute_classification_metrics(test_preds, test_labels_cpu, NUM_CLASSES)
+    test_metrics = compute_classification_metrics(test_preds, test_labels_cpu, num_classes)
 
     torch.save(
         history,
@@ -223,6 +255,7 @@ def main():
         "run_name": EXPERIMENT_NAME,
         "experiment_type": "global_offline",
         "model_name": "global_backbone",
+        "dataset_name": dataset_name,
         "backbone_names": BACKBONE_NAMES,
         "feature_dim": feature_dim,
         "linear_probe_total_params": total_params,
@@ -233,6 +266,7 @@ def main():
             "backbone_trainable_params": "PREENCHER_MANUALMENTE",
             "notes": "Adicionar aqui detalhes extras do experimento, se necessario.",
         },
+        "label_mapping": label_mapping,
         "final_train_loss": history["train_loss"][-1],
         "final_val_loss": history["val_loss"][-1],
         "best_val_acc": best_acc,
