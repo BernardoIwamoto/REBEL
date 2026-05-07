@@ -5,6 +5,10 @@ from src.backbones.base import Backbone
 from src.utils.factory import get_backbone
 
 
+def make_safe_module_name(name: str) -> str:
+    return name.replace(".", "__")
+
+
 class BackboneProjector(nn.Module):
     def __init__(self, feature_dim: int, hidden_dim: int, proj_dim: int, dropout: float):
         super().__init__()
@@ -34,24 +38,28 @@ class ReducedGlobalBackbone(Backbone):
             raise ValueError("A lista de backbones nao pode ser vazia.")
 
         self.backbone_names = backbone_names
+        self.module_names = {
+            name: make_safe_module_name(name)
+            for name in backbone_names
+        }
         self.backbones = nn.ModuleDict({
-            name: get_backbone(name)
+            self.module_names[name]: get_backbone(name)
             for name in backbone_names
         })
 
         self.projectors = nn.ModuleDict({
-            name: BackboneProjector(
-                feature_dim=backbone.feature_dim,
+            self.module_names[name]: BackboneProjector(
+                feature_dim=self.backbones[self.module_names[name]].feature_dim,
                 hidden_dim=hidden_dim,
                 proj_dim=proj_dim,
                 dropout=dropout,
             )
-            for name, backbone in self.backbones.items()
+            for name in self.backbone_names
         })
 
         self._raw_feature_dims = {
-            name: backbone.feature_dim
-            for name, backbone in self.backbones.items()
+            name: self.backbones[self.module_names[name]].feature_dim
+            for name in self.backbone_names
         }
         self._projected_feature_dims = {
             name: proj_dim
@@ -68,8 +76,9 @@ class ReducedGlobalBackbone(Backbone):
         projected_features = []
 
         for name in self.backbone_names:
-            features = self.backbones[name].forward_features(x)
-            projected = self.projectors[name](features)
+            module_name = self.module_names[name]
+            features = self.backbones[module_name].forward_features(x)
+            projected = self.projectors[module_name](features)
             projected_features.append(projected)
 
         return torch.cat(projected_features, dim=1)
