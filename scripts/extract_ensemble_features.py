@@ -141,16 +141,17 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str]):
     existing_pythonpath = env.get("PYTHONPATH", "")
     project_root = str(PROJECT_ROOT)
     env["PYTHONPATH"] = (
-        f"{project_root}:{existing_pythonpath}"
+        f"{project_root}{os.pathsep}{existing_pythonpath}"
         if existing_pythonpath
         else project_root
     )
+    python_executable = sys.executable or "python"
 
     cmd = [
-        sys.executable,
+        python_executable,
         "scripts/run_all_extract_features.py",
         "--dataset",
-        args.dataset,
+        dataset_name,
         "--backbones",
         *pending_backbones,
     ]

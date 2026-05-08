@@ -56,15 +56,16 @@ def main():
     existing_pythonpath = env.get("PYTHONPATH", "")
     project_root = str(Path.cwd())
     env["PYTHONPATH"] = (
-        f"{project_root}:{existing_pythonpath}"
+        f"{project_root}{os.pathsep}{existing_pythonpath}"
         if existing_pythonpath
         else project_root
     )
+    python_executable = sys.executable or "python"
 
     for idx, backbone_name in enumerate(backbones, start=1):
         print(f"\n[{idx}/{len(backbones)}] Extraindo {backbone_name}...")
         cmd = [
-            sys.executable,
+            python_executable,
             "scripts/extract_features.py",
             "--dataset",
             args.dataset,
