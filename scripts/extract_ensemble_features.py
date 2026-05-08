@@ -1,8 +1,10 @@
 import argparse
+import csv
 import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -13,6 +15,8 @@ from src.utils.feature_paths import build_single_feature_stem
 
 
 DEFAULT_ENSEMBLE_JSON = "Paths/vibes_backbone_selection/diverse_ensembles/diverse_ensembles.json"
+DEFAULT_RGB_DATASETS = ["eurosat_rgb", "cifar10", "flowers102", "gtsrb"]
+SUMMARY_CSV_PATH = Path("Paths/extract_ensemble_features_summary.csv")
 
 
 def parse_args():
@@ -21,7 +25,7 @@ def parse_args():
     )
     parser.add_argument(
         "--dataset",
-        default="cifar10",
+        default=None,
         help="Dataset usado na extracao.",
     )
     parser.add_argument(
@@ -77,13 +81,23 @@ def backbone_features_ready(dataset_name: str, backbone_name: str) -> bool:
     return all(path.exists() for path in required_paths)
 
 
-def main():
-    args = parse_args()
-    backbone_names = load_ensemble_backbones(args.ensemble_json, args.ensemble_name)
+def append_summary_row(row: dict):
+    SUMMARY_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
+    write_header = not SUMMARY_CSV_PATH.exists()
+    fieldnames = list(row.keys())
+
+    with open(SUMMARY_CSV_PATH, "a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        if write_header:
+            writer.writeheader()
+        writer.writerow(row)
+
+
+def run_for_dataset(args, dataset_name: str, backbone_names: list[str]):
     pending_backbones = [
         backbone_name
         for backbone_name in backbone_names
-        if not backbone_features_ready(args.dataset, backbone_name)
+        if not backbone_features_ready(dataset_name, backbone_name)
     ]
     ready_backbones = [
         backbone_name
@@ -91,7 +105,7 @@ def main():
         if backbone_name not in pending_backbones
     ]
 
-    print("Dataset:", args.dataset)
+    print("\nDataset:", dataset_name)
     print("Ensemble:", args.ensemble_name)
     print("Backbones do ensemble:")
     for name in backbone_names:
@@ -105,6 +119,18 @@ def main():
     if not pending_backbones:
         print("\nNenhum backbone novo precisa ser extraido.")
         print("Todos os arquivos train/val/test ja existem para esse ensemble.")
+        append_summary_row(
+            {
+                "dataset_name": dataset_name,
+                "ensemble_name": args.ensemble_name,
+                "ensemble_size": len(backbone_names),
+                "reused_backbones": len(ready_backbones),
+                "extracted_backbones": 0,
+                "total_elapsed_seconds": 0.0,
+                "total_elapsed_minutes": 0.0,
+                "compiled": args.compile,
+            }
+        )
         return
 
     print("\nBackbones que ainda precisam de extracao:")
@@ -136,12 +162,36 @@ def main():
     if args.use_codecarbon:
         cmd.append("--use-codecarbon")
 
+    start = time.perf_counter()
     subprocess.run(cmd, check=True, env=env)
+    elapsed = time.perf_counter() - start
+
+    append_summary_row(
+        {
+            "dataset_name": dataset_name,
+            "ensemble_name": args.ensemble_name,
+            "ensemble_size": len(backbone_names),
+            "reused_backbones": len(ready_backbones),
+            "extracted_backbones": len(pending_backbones),
+            "total_elapsed_seconds": elapsed,
+            "total_elapsed_minutes": elapsed / 60.0,
+            "compiled": args.compile,
+        }
+    )
 
     print("\nExtracao do ensemble concluida.")
     print(f"Backbones reaproveitados: {len(ready_backbones)}")
     print(f"Backbones extraidos agora: {len(pending_backbones)}")
-    print(f"Resumo salvo em: Paths/extract_features_summary.csv")
+    print(f"Resumo salvo em: {SUMMARY_CSV_PATH}")
+
+
+def main():
+    args = parse_args()
+    backbone_names = load_ensemble_backbones(args.ensemble_json, args.ensemble_name)
+    dataset_names = [args.dataset] if args.dataset else DEFAULT_RGB_DATASETS
+
+    for dataset_name in dataset_names:
+        run_for_dataset(args, dataset_name, backbone_names)
 
 
 if __name__ == "__main__":

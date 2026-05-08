@@ -1,4 +1,5 @@
 import argparse
+import csv
 import json
 import os
 import random
@@ -16,7 +17,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.models.projected_feature_fusion import ProjectedFeatureFusionModel
 from src.utils.experiment_reporting import (
-    append_summary_row,
+    append_summary_row as append_experiment_summary,
     collect_predictions,
     compute_classification_metrics,
     write_detailed_report,
@@ -27,13 +28,16 @@ from src.utils.tracking import build_emissions_tracker
 
 DEFAULT_ENSEMBLE_JSON = "Paths/vibes_backbone_selection/diverse_ensembles/diverse_ensembles.json"
 FEATURES_DIR = "features"
+DEFAULT_RGB_DATASETS = ["eurosat_rgb", "cifar10", "flowers102", "gtsrb"]
+SUMMARY_CSV_PATH = Path("Paths/train_projected_global_probe_offline_summary.csv")
+EXTRACTION_SUMMARY_CSV_PATH = Path("Paths/extract_ensemble_features_summary.csv")
 
 
 def parse_args():
     parser = argparse.ArgumentParser(
         description="Treina offline a fusao projetada usando features ja extraidas dos backbones."
     )
-    parser.add_argument("--dataset", default="cifar10")
+    parser.add_argument("--dataset", default=None)
     parser.add_argument("--ensemble-json", default=DEFAULT_ENSEMBLE_JSON)
     parser.add_argument("--ensemble-name", default=None)
     parser.add_argument("--backbones", nargs="*", default=None)
@@ -152,12 +156,33 @@ def collect_predictions_for_fusion(model, loader, device):
     return torch.cat(preds), torch.cat(labels)
 
 
-def main():
-    args = parse_args()
-    set_seed(args.seed)
+def append_run_summary_row(row: dict):
+    SUMMARY_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
+    write_header = not SUMMARY_CSV_PATH.exists()
+    fieldnames = list(row.keys())
+    with open(SUMMARY_CSV_PATH, "a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        if write_header:
+            writer.writeheader()
+        writer.writerow(row)
 
-    backbone_names, ensemble_name = load_ensemble_backbones(args)
-    dataset_name = args.dataset.lower()
+
+def lookup_extraction_time(dataset_name: str, ensemble_name: str):
+    if not EXTRACTION_SUMMARY_CSV_PATH.exists():
+        return "", ""
+
+    with open(EXTRACTION_SUMMARY_CSV_PATH, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+
+    for row in reversed(rows):
+        if row["dataset_name"] == dataset_name and row["ensemble_name"] == ensemble_name:
+            return row["total_elapsed_seconds"], row["total_elapsed_minutes"]
+
+    return "", ""
+
+
+def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble_name: str):
+    set_seed(args.seed)
     run_name = f"{dataset_name}_{ensemble_name}_proj{args.proj_dim}_offline"
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -319,9 +344,32 @@ def main():
     }
 
     write_detailed_report(report_data, report_path, report_json_path)
-    append_summary_row(report_data)
+    append_experiment_summary(report_data)
 
     emissions = tracker.stop() if tracker is not None else None
+    extraction_seconds, extraction_minutes = lookup_extraction_time(dataset_name, ensemble_name)
+
+    append_run_summary_row(
+        {
+            "dataset_name": dataset_name,
+            "ensemble_name": ensemble_name,
+            "run_name": run_name,
+            "ensemble_size": len(backbone_names),
+            "proj_dim": args.proj_dim,
+            "concat_dim": model.concat_dim,
+            "num_classes": num_classes,
+            "best_val_acc": best_acc,
+            "test_acc": test_acc,
+            "precision_macro": test_metrics["precision_macro"],
+            "recall_macro": test_metrics["recall_macro"],
+            "f1_macro": test_metrics["f1_macro"],
+            "precision_weighted": test_metrics["precision_weighted"],
+            "recall_weighted": test_metrics["recall_weighted"],
+            "f1_weighted": test_metrics["f1_weighted"],
+            "feature_extraction_total_seconds": extraction_seconds,
+            "feature_extraction_total_minutes": extraction_minutes,
+        }
+    )
 
     print(f"\nBest Validation Accuracy: {best_acc:.4f}")
     print(f"Test Accuracy:            {test_acc:.4f}")
@@ -329,6 +377,15 @@ def main():
     print(f"JSON report saved to:     {report_json_path}")
     if emissions is not None:
         print(f"CodeCarbon emissions (kg CO2eq): {emissions}")
+
+
+def main():
+    args = parse_args()
+    backbone_names, ensemble_name = load_ensemble_backbones(args)
+    dataset_names = [args.dataset.lower()] if args.dataset else DEFAULT_RGB_DATASETS
+
+    for dataset_name in dataset_names:
+        run_for_dataset(args, dataset_name, backbone_names, ensemble_name)
 
 
 if __name__ == "__main__":
