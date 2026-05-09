@@ -3,12 +3,12 @@ import csv
 from pathlib import Path
 
 
-DEFAULT_INPUT = "Paths/vibes_backbone_selection/top_10_ensemble_candidates.csv"
+DEFAULT_INPUT = "Paths/vibes_backbone_selection/top_10_lightweight_backbones.csv"
 
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Lista os candidatos atuais ao ensemble geral a partir do ranking do VIBES."
+        description="Lista os candidatos leves atuais ao ensemble geral a partir do ranking por tempo."
     )
     parser.add_argument(
         "--input-csv",

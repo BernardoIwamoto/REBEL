@@ -10,8 +10,9 @@ class BackboneMetadata:
     architecture_group: str
     pretraining_group: str
     avg_time_seconds: float
-    avg_test_acc: float
-    families_passed: tuple[str, ...]
+    max_time_seconds: float
+    avg_test_acc_report: float = 0.0
+    families_available: tuple[str, ...] = ()
 
 
 def infer_family(model_name: str) -> str:
@@ -92,14 +93,40 @@ def diversity_gain(existing: list[BackboneMetadata], candidate: BackboneMetadata
     return gain
 
 
-def candidate_score(existing: list[BackboneMetadata], candidate: BackboneMetadata) -> tuple[float, float, float, str]:
-    gain = diversity_gain(existing, candidate)
-    diversity_term = float(gain)
-    performance_term = candidate.avg_test_acc * 0.5
-    cost_term = candidate.avg_time_seconds
+def candidate_score(existing: list[BackboneMetadata], candidate: BackboneMetadata) -> tuple[int, int, int, int, int, int, float, float, str]:
+    if not existing:
+        return (
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            candidate.avg_time_seconds,
+            candidate.max_time_seconds,
+            candidate.model_name,
+        )
+
+    architecture_groups = [item.architecture_group for item in existing]
+    pretraining_groups = [item.pretraining_group for item in existing]
+    families = [item.family for item in existing]
+
+    architecture_seen = candidate.architecture_group in architecture_groups
+    pretraining_seen = candidate.pretraining_group in pretraining_groups
+    family_seen = candidate.family in families
+
+    architecture_repeat_count = sum(group == candidate.architecture_group for group in architecture_groups)
+    pretraining_repeat_count = sum(group == candidate.pretraining_group for group in pretraining_groups)
+    family_repeat_count = sum(group == candidate.family for group in families)
+
     return (
-        -(diversity_term + performance_term - cost_term),
+        1 if architecture_seen else 0,
+        architecture_repeat_count,
+        1 if pretraining_seen else 0,
+        pretraining_repeat_count,
+        1 if family_seen else 0,
+        family_repeat_count,
         candidate.avg_time_seconds,
-        -candidate.avg_test_acc,
+        candidate.max_time_seconds,
         candidate.model_name,
     )

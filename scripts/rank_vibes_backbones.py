@@ -2,17 +2,28 @@ import argparse
 import csv
 from collections import defaultdict
 from pathlib import Path
+import sys
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.utils.diverse_ensemble import (
+    infer_architecture_group,
+    infer_family,
+    infer_pretraining_group,
+)
 
 
-DEFAULT_MIN_TEST_ACC = 0.85
 DEFAULT_TOP_K = 10
+DEFAULT_REQUIRED_FAMILIES = 4
 
 
 def parse_args():
     parser = argparse.ArgumentParser(
         description=(
-            "Consolida os resultados antigos do VIBES para escolher backbones "
-            "leves e bons candidatos ao ensemble geral."
+            "Consolida os resultados antigos do VIBES priorizando tempo. "
+            "Nao usa qualquer filtro por acuracia para montar o pool leve."
         )
     )
     parser.add_argument(
@@ -26,16 +37,19 @@ def parse_args():
         help="Pasta onde os rankings consolidados serao salvos.",
     )
     parser.add_argument(
-        "--min-test-acc",
-        type=float,
-        default=DEFAULT_MIN_TEST_ACC,
-        help="Acuracia minima de teste para considerar um backbone viavel.",
-    )
-    parser.add_argument(
         "--top-k",
         type=int,
         default=DEFAULT_TOP_K,
-        help="Quantidade de backbones na shortlist final.",
+        help="Quantidade de backbones a destacar no topo do ranking leve.",
+    )
+    parser.add_argument(
+        "--required-families",
+        type=int,
+        default=DEFAULT_REQUIRED_FAMILIES,
+        help=(
+            "Quantidade minima de familias em que o backbone precisa aparecer "
+            "para entrar no pool principal do ensemble."
+        ),
     )
     return parser.parse_args()
 
@@ -73,34 +87,138 @@ def read_results(results_dir: Path):
     return rows
 
 
-def choose_best_per_csv(rows):
+def choose_fastest_per_csv(rows):
     best = {}
     for row in rows:
         key = (row["dataset_file"], row["model_name"])
         current = best.get(key)
-        candidate_rank = (row["score_test"], row["score_val"], -row["time_seconds"])
-        if current is None or candidate_rank > (
-            current["score_test"],
-            current["score_val"],
-            -current["time_seconds"],
+        candidate_rank = (row["time_seconds"], row["classifier"], -row["score_test"], -row["score_val"])
+        if current is None or candidate_rank < (
+            current["time_seconds"],
+            current["classifier"],
+            -current["score_test"],
+            -current["score_val"],
         ):
             best[key] = row
     return list(best.values())
 
 
-def choose_best_per_family(rows):
-    best = {}
-    for row in rows:
-        key = (row["dataset_family"], row["model_name"])
-        current = best.get(key)
-        candidate_rank = (row["score_test"], row["score_val"], -row["time_seconds"])
-        if current is None or candidate_rank > (
-            current["score_test"],
-            current["score_val"],
-            -current["time_seconds"],
-        ):
-            best[key] = row
-    return list(best.values())
+def aggregate_per_family(fastest_per_csv_rows):
+    grouped = defaultdict(list)
+    for row in fastest_per_csv_rows:
+        grouped[(row["dataset_family"], row["model_name"])].append(row)
+
+    aggregated = []
+    for (dataset_family, model_name), rows in grouped.items():
+        rows = sorted(rows, key=lambda item: item["dataset_file"])
+        avg_time = sum(row["time_seconds"] for row in rows) / len(rows)
+        avg_test = sum(row["score_test"] for row in rows) / len(rows)
+        avg_val = sum(row["score_val"] for row in rows) / len(rows)
+        aggregated.append(
+            {
+                "dataset_family": dataset_family,
+                "model_name": model_name,
+                "family": infer_family(model_name),
+                "architecture_group": infer_architecture_group(model_name),
+                "pretraining_group": infer_pretraining_group(model_name),
+                "dataset_files_count": len(rows),
+                "dataset_files": "|".join(row["dataset_file"] for row in rows),
+                "classifiers_used": "|".join(row["classifier"] for row in rows),
+                "avg_time_seconds": avg_time,
+                "min_time_seconds": min(row["time_seconds"] for row in rows),
+                "max_time_seconds": max(row["time_seconds"] for row in rows),
+                "avg_test_acc_report": avg_test,
+                "avg_val_acc_report": avg_val,
+            }
+        )
+
+    return sorted(
+        aggregated,
+        key=lambda row: (
+            row["dataset_family"],
+            row["avg_time_seconds"],
+            row["min_time_seconds"],
+            row["model_name"],
+        ),
+    )
+
+
+def build_model_to_family_rows(per_family_rows):
+    grouped = defaultdict(dict)
+    families = set()
+    for row in per_family_rows:
+        grouped[row["model_name"]][row["dataset_family"]] = row
+        families.add(row["dataset_family"])
+    return grouped, sorted(families)
+
+
+def build_fastest_per_family(per_family_rows):
+    grouped = defaultdict(list)
+    for row in per_family_rows:
+        grouped[row["dataset_family"]].append(row)
+
+    fastest_rows = []
+    for dataset_family, rows in sorted(grouped.items()):
+        winner = min(
+            rows,
+            key=lambda row: (row["avg_time_seconds"], row["min_time_seconds"], row["model_name"]),
+        )
+        fastest_rows.append({"rank": 1, **winner})
+    return fastest_rows
+
+
+def build_overall_time_rows(model_to_family_rows, families):
+    rows = []
+    for model_name, family_rows in model_to_family_rows.items():
+        available = [family_rows[family] for family in families if family in family_rows]
+        if not available:
+            continue
+
+        family_times = {row["dataset_family"]: row["avg_time_seconds"] for row in available}
+        avg_time = sum(family_times.values()) / len(family_times)
+        min_time = min(family_times.values())
+        max_time = max(family_times.values())
+        rows.append(
+            {
+                "model_name": model_name,
+                "family": infer_family(model_name),
+                "architecture_group": infer_architecture_group(model_name),
+                "pretraining_group": infer_pretraining_group(model_name),
+                "families_available": len(available),
+                "families_available_list": "|".join(sorted(family_times)),
+                "avg_family_time_seconds": avg_time,
+                "min_family_time_seconds": min_time,
+                "max_family_time_seconds": max_time,
+                "avg_test_acc_report": sum(row["avg_test_acc_report"] for row in available) / len(available),
+                "avg_val_acc_report": sum(row["avg_val_acc_report"] for row in available) / len(available),
+                "time_cifar10_seconds": family_times.get("cifar10", ""),
+                "time_eurosat_seconds": family_times.get("eurosat", ""),
+                "time_flowers102_seconds": family_times.get("flowers102", ""),
+                "time_gtsrb_seconds": family_times.get("gtsrb", ""),
+            }
+        )
+
+    return sorted(
+        rows,
+        key=lambda row: (
+            -row["families_available"],
+            row["avg_family_time_seconds"],
+            row["max_family_time_seconds"],
+            row["model_name"],
+        ),
+    )
+
+
+def build_lightweight_candidate_pool(overall_rows, required_families):
+    filtered = [row for row in overall_rows if row["families_available"] >= required_families]
+    return sorted(
+        filtered,
+        key=lambda row: (
+            row["avg_family_time_seconds"],
+            row["max_family_time_seconds"],
+            row["model_name"],
+        ),
+    )
 
 
 def write_csv(path: Path, rows, fieldnames):
@@ -112,299 +230,43 @@ def write_csv(path: Path, rows, fieldnames):
             writer.writerow(row)
 
 
-def build_model_to_family_rows(best_per_family_rows):
-    grouped = defaultdict(dict)
-    families = set()
-    for row in best_per_family_rows:
-        grouped[row["model_name"]][row["dataset_family"]] = row
-        families.add(row["dataset_family"])
-    return grouped, sorted(families)
-
-
-def build_actual_best_per_family(best_per_family_rows):
-    best_rows = []
-    grouped = defaultdict(list)
-    for row in best_per_family_rows:
-        grouped[row["dataset_family"]].append(row)
-
-    for dataset_family, rows in sorted(grouped.items()):
-        winner = max(
-            rows,
-            key=lambda row: (row["score_test"], row["score_val"], -row["time_seconds"]),
-        )
-        best_rows.append(
-            {
-                "target_dataset_family": dataset_family,
-                "selected_model_name": winner["model_name"],
-                "selection_rule": "best_on_target_dataset",
-                "selected_classifier": winner["classifier"],
-                "selected_from_families": dataset_family,
-                "selected_avg_test": winner["score_test"],
-                "selected_avg_val": winner["score_val"],
-                "selected_avg_time_seconds": winner["time_seconds"],
-                "target_test_acc": winner["score_test"],
-                "target_val_acc": winner["score_val"],
-                "target_time_seconds": winner["time_seconds"],
-            }
-        )
-
-    return best_rows
-
-
-def build_overall_model_rows(model_to_family_rows, families, min_test_acc):
-    rows = []
-    for model_name, family_rows in model_to_family_rows.items():
-        available_rows = [family_rows[family] for family in families if family in family_rows]
-        if not available_rows:
-            continue
-
-        avg_test = sum(row["score_test"] for row in available_rows) / len(available_rows)
-        avg_val = sum(row["score_val"] for row in available_rows) / len(available_rows)
-        avg_time = sum(row["time_seconds"] for row in available_rows) / len(available_rows)
-        min_test = min(row["score_test"] for row in available_rows)
-        families_passing = sorted(
-            row["dataset_family"]
-            for row in available_rows
-            if row["score_test"] >= min_test_acc
-        )
-
-        rows.append(
-            {
-                "model_name": model_name,
-                "families_available": len(available_rows),
-                "families_passing_threshold": len(families_passing),
-                "families_passed": "|".join(families_passing),
-                "avg_test_acc": avg_test,
-                "avg_val_acc": avg_val,
-                "avg_time_seconds": avg_time,
-                "min_test_acc": min_test,
-            }
-        )
-
-    return sorted(
-        rows,
-        key=lambda row: (-row["avg_test_acc"], row["avg_time_seconds"], -row["families_passing_threshold"], row["model_name"]),
-    )
-
-
-def build_best_overall_per_target(overall_rows, model_to_family_rows, families):
-    if not overall_rows:
-        return []
-
-    best_overall = overall_rows[0]["model_name"]
-    rows = []
-    for target_family in families:
-        target_row = model_to_family_rows[best_overall][target_family]
-        rows.append(
-            {
-                "target_dataset_family": target_family,
-                "selected_model_name": best_overall,
-                "selection_rule": "best_overall_average_on_all_families",
-                "selected_classifier": target_row["classifier"],
-                "selected_from_families": "|".join(families),
-                "selected_avg_test": overall_rows[0]["avg_test_acc"],
-                "selected_avg_val": overall_rows[0]["avg_val_acc"],
-                "selected_avg_time_seconds": overall_rows[0]["avg_time_seconds"],
-                "target_test_acc": target_row["score_test"],
-                "target_val_acc": target_row["score_val"],
-                "target_time_seconds": target_row["time_seconds"],
-            }
-        )
-    return rows
-
-
-def build_leave_one_out_rankings(model_to_family_rows, families, min_test_acc):
-    ranking_rows = []
-    best_rows = []
-
-    for target_family in families:
-        source_families = [family for family in families if family != target_family]
-        candidates = []
-
-        for model_name, family_rows in model_to_family_rows.items():
-            if target_family not in family_rows:
-                continue
-            if any(source_family not in family_rows for source_family in source_families):
-                continue
-
-            source_rows = [family_rows[source_family] for source_family in source_families]
-            source_scores = [row["score_test"] for row in source_rows]
-            source_vals = [row["score_val"] for row in source_rows]
-            source_times = [row["time_seconds"] for row in source_rows]
-
-            passes_threshold = min(source_scores) >= min_test_acc
-            candidate = {
-                "target_dataset_family": target_family,
-                "selected_model_name": model_name,
-                "selected_classifier": family_rows[target_family]["classifier"],
-                "source_families": "|".join(source_families),
-                "source_avg_test_acc": sum(source_scores) / len(source_scores),
-                "source_avg_val_acc": sum(source_vals) / len(source_vals),
-                "source_avg_time_seconds": sum(source_times) / len(source_times),
-                "source_min_test_acc": min(source_scores),
-                "passes_threshold_on_all_source_families": passes_threshold,
-                "target_test_acc": family_rows[target_family]["score_test"],
-                "target_val_acc": family_rows[target_family]["score_val"],
-                "target_time_seconds": family_rows[target_family]["time_seconds"],
-            }
-            candidates.append(candidate)
-
-        ranked_candidates = sorted(
-            candidates,
-            key=lambda row: (
-                not row["passes_threshold_on_all_source_families"],
-                -row["source_avg_test_acc"],
-                row["source_avg_time_seconds"],
-                row["selected_model_name"],
-            ),
-        )
-
-        for rank, row in enumerate(ranked_candidates, start=1):
-            ranking_rows.append({"rank": rank, **row})
-
-        if ranked_candidates:
-            best_candidate = ranked_candidates[0]
-            best_rows.append(
-                {
-                    "target_dataset_family": target_family,
-                    "selected_model_name": best_candidate["selected_model_name"],
-                    "selection_rule": "best_average_on_other_three_families",
-                    "selected_classifier": best_candidate["selected_classifier"],
-                    "selected_from_families": best_candidate["source_families"],
-                    "selected_avg_test": best_candidate["source_avg_test_acc"],
-                    "selected_avg_val": best_candidate["source_avg_val_acc"],
-                    "selected_avg_time_seconds": best_candidate["source_avg_time_seconds"],
-                    "target_test_acc": best_candidate["target_test_acc"],
-                    "target_val_acc": best_candidate["target_val_acc"],
-                    "target_time_seconds": best_candidate["target_time_seconds"],
-                }
-            )
-
-    return ranking_rows, best_rows
-
-
-def build_ensemble_candidates(model_to_family_rows, families, min_test_acc):
-    rows = []
-    for model_name, family_rows in model_to_family_rows.items():
-        available_rows = [family_rows[family] for family in families if family in family_rows]
-        if not available_rows:
-            continue
-
-        families_passing = sorted(
-            row["dataset_family"]
-            for row in available_rows
-            if row["score_test"] >= min_test_acc
-        )
-        if len(families_passing) < len(families) - 1:
-            continue
-
-        passing_rows = [row for row in available_rows if row["score_test"] >= min_test_acc]
-        rows.append(
-            {
-                "model_name": model_name,
-                "families_passing_threshold": len(families_passing),
-                "families_passed": "|".join(families_passing),
-                "avg_test_acc_passing": sum(row["score_test"] for row in passing_rows) / len(passing_rows),
-                "avg_val_acc_passing": sum(row["score_val"] for row in passing_rows) / len(passing_rows),
-                "avg_time_seconds_passing": sum(row["time_seconds"] for row in passing_rows) / len(passing_rows),
-                "min_test_acc_passing": min(row["score_test"] for row in passing_rows),
-                "max_test_acc_passing": max(row["score_test"] for row in passing_rows),
-            }
-        )
-
-    return sorted(
-        rows,
-        key=lambda row: (
-            row["avg_time_seconds_passing"],
-            -row["avg_test_acc_passing"],
-            -row["families_passing_threshold"],
-            row["model_name"],
-        ),
-    )
-
-
-def write_markdown_summary(
-    path: Path,
-    min_test_acc: float,
-    top_k: int,
-    actual_best_rows,
-    overall_rows,
-    best_overall_per_target_rows,
-    leave_one_out_best_rows,
-    ensemble_candidates,
-):
-    best_overall_model = overall_rows[0] if overall_rows else None
-
+def write_markdown_summary(path: Path, families, top_k, fastest_rows, pool_rows):
     lines = [
-        "# VIBES Backbone Selection",
+        "# VIBES Lightweight Backbone Ranking",
         "",
-        f"- Minimum test accuracy threshold: `{min_test_acc:.2f}`",
-        f"- Shortlist size for ensemble candidates: `{top_k}`",
+        "This ranking is intentionally driven by time first.",
+        "No accuracy threshold is used to build the lightweight pool for the ensembles.",
         "",
-        "## Goal",
+        f"- Dataset families: `{', '.join(families)}`",
+        f"- Top lightweight backbones highlighted: `{top_k}`",
         "",
-        "This consolidation supports the new experimental story:",
-        "1. Compare the ensemble against the best backbone for each dataset.",
-        "2. Compare the ensemble against the best fixed backbone overall.",
-        "3. Compare the ensemble against the best backbone chosen without seeing the target dataset, using only the other datasets.",
+        "## Fastest Backbone Per Dataset Family",
         "",
-        "## Best backbone on each target dataset",
-        "",
-        "| Dataset | Backbone | Test Acc | Time (s) |",
-        "| --- | --- | --- | --- |",
+        "| Dataset Family | Backbone | Avg Time (s) | Architecture | Pretraining |",
+        "| --- | --- | --- | --- | --- |",
     ]
 
-    for row in actual_best_rows:
+    for row in fastest_rows:
         lines.append(
-            f"| {row['target_dataset_family']} | {row['selected_model_name']} | "
-            f"{float(row['target_test_acc']):.4f} | {float(row['target_time_seconds']):.6f} |"
+            f"| {row['dataset_family']} | {row['model_name']} | "
+            f"{float(row['avg_time_seconds']):.6f} | {row['architecture_group']} | {row['pretraining_group']} |"
         )
 
-    lines.extend([
-        "",
-        "## Best overall fixed backbone",
-        "",
-    ])
+    lines.extend(
+        [
+            "",
+            "## Top Lightweight Candidate Pool",
+            "",
+            "| Rank | Backbone | Families | Avg Family Time (s) | Max Family Time (s) | Architecture | Pretraining |",
+            "| --- | --- | --- | --- | --- | --- | --- |",
+        ]
+    )
 
-    if best_overall_model is not None:
-        lines.extend(
-            [
-                f"- Backbone: `{best_overall_model['model_name']}`",
-                f"- Average test accuracy on the 4 families: `{float(best_overall_model['avg_test_acc']):.4f}`",
-                f"- Average inference time: `{float(best_overall_model['avg_time_seconds']):.6f}` seconds",
-                f"- Families above threshold: `{best_overall_model['families_passed']}`",
-            ]
-        )
-    else:
-        lines.append("- No overall model found.")
-
-    lines.extend([
-        "",
-        "## Leave-One-Dataset-Out choice",
-        "",
-        "| Target Dataset | Selected Backbone | Avg Test on Other 3 | Target Test Acc | Target Time (s) |",
-        "| --- | --- | --- | --- | --- |",
-    ])
-
-    for row in leave_one_out_best_rows:
+    for rank, row in enumerate(pool_rows[:top_k], start=1):
         lines.append(
-            f"| {row['target_dataset_family']} | {row['selected_model_name']} | "
-            f"{float(row['selected_avg_test']):.4f} | {float(row['target_test_acc']):.4f} | "
-            f"{float(row['target_time_seconds']):.6f} |"
-        )
-
-    lines.extend([
-        "",
-        "## Top ensemble candidates",
-        "",
-        "| Rank | Backbone | Families Passed | Avg Test (Passing) | Avg Time (Passing, s) |",
-        "| --- | --- | --- | --- | --- |",
-    ])
-
-    for idx, row in enumerate(ensemble_candidates[:top_k], start=1):
-        lines.append(
-            f"| {idx} | {row['model_name']} | {row['families_passed']} | "
-            f"{float(row['avg_test_acc_passing']):.4f} | {float(row['avg_time_seconds_passing']):.6f} |"
+            f"| {rank} | {row['model_name']} | {row['families_available_list']} | "
+            f"{float(row['avg_family_time_seconds']):.6f} | {float(row['max_family_time_seconds']):.6f} | "
+            f"{row['architecture_group']} | {row['pretraining_group']} |"
         )
 
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -420,21 +282,14 @@ def main():
     if not rows:
         raise SystemExit(f"Nenhum CSV encontrado em {results_dir}")
 
-    best_per_csv = choose_best_per_csv(rows)
-    best_per_family = choose_best_per_family(best_per_csv)
-    model_to_family_rows, families = build_model_to_family_rows(best_per_family)
+    fastest_per_csv = choose_fastest_per_csv(rows)
+    per_family_rows = aggregate_per_family(fastest_per_csv)
+    model_to_family_rows, families = build_model_to_family_rows(per_family_rows)
+    fastest_rows = build_fastest_per_family(per_family_rows)
+    overall_rows = build_overall_time_rows(model_to_family_rows, families)
+    lightweight_pool = build_lightweight_candidate_pool(overall_rows, args.required_families)
 
-    actual_best_rows = build_actual_best_per_family(best_per_family)
-    overall_rows = build_overall_model_rows(model_to_family_rows, families, args.min_test_acc)
-    best_overall_per_target_rows = build_best_overall_per_target(overall_rows, model_to_family_rows, families)
-    leave_one_out_rankings, leave_one_out_best_rows = build_leave_one_out_rankings(
-        model_to_family_rows,
-        families,
-        args.min_test_acc,
-    )
-    ensemble_candidates = build_ensemble_candidates(model_to_family_rows, families, args.min_test_acc)
-
-    best_per_fields = [
+    fastest_per_csv_fields = [
         "dataset_file",
         "dataset_family",
         "model_name",
@@ -443,87 +298,58 @@ def main():
         "score_test",
         "time_seconds",
     ]
-    selection_fields = [
-        "target_dataset_family",
-        "selected_model_name",
-        "selection_rule",
-        "selected_classifier",
-        "selected_from_families",
-        "selected_avg_test",
-        "selected_avg_val",
-        "selected_avg_time_seconds",
-        "target_test_acc",
-        "target_val_acc",
-        "target_time_seconds",
+    family_fields = [
+        "dataset_family",
+        "model_name",
+        "family",
+        "architecture_group",
+        "pretraining_group",
+        "dataset_files_count",
+        "dataset_files",
+        "classifiers_used",
+        "avg_time_seconds",
+        "min_time_seconds",
+        "max_time_seconds",
+        "avg_test_acc_report",
+        "avg_val_acc_report",
     ]
     overall_fields = [
         "model_name",
+        "family",
+        "architecture_group",
+        "pretraining_group",
         "families_available",
-        "families_passing_threshold",
-        "families_passed",
-        "avg_test_acc",
-        "avg_val_acc",
-        "avg_time_seconds",
-        "min_test_acc",
-    ]
-    loo_ranking_fields = [
-        "target_dataset_family",
-        "rank",
-        "selected_model_name",
-        "selected_classifier",
-        "source_families",
-        "source_avg_test_acc",
-        "source_avg_val_acc",
-        "source_avg_time_seconds",
-        "source_min_test_acc",
-        "passes_threshold_on_all_source_families",
-        "target_test_acc",
-        "target_val_acc",
-        "target_time_seconds",
-    ]
-    ensemble_fields = [
-        "model_name",
-        "families_passing_threshold",
-        "families_passed",
-        "avg_test_acc_passing",
-        "avg_val_acc_passing",
-        "avg_time_seconds_passing",
-        "min_test_acc_passing",
-        "max_test_acc_passing",
+        "families_available_list",
+        "avg_family_time_seconds",
+        "min_family_time_seconds",
+        "max_family_time_seconds",
+        "avg_test_acc_report",
+        "avg_val_acc_report",
+        "time_cifar10_seconds",
+        "time_eurosat_seconds",
+        "time_flowers102_seconds",
+        "time_gtsrb_seconds",
     ]
 
-    write_csv(output_dir / "best_per_csv.csv", best_per_csv, best_per_fields)
-    write_csv(output_dir / "best_per_family.csv", best_per_family, best_per_fields)
-    write_csv(output_dir / "best_backbone_per_dataset.csv", actual_best_rows, selection_fields)
-    write_csv(output_dir / "overall_model_ranking.csv", overall_rows, overall_fields)
-    write_csv(output_dir / "best_overall_backbone_per_dataset.csv", best_overall_per_target_rows, selection_fields)
-    write_csv(output_dir / "leave_one_out_ranking.csv", leave_one_out_rankings, loo_ranking_fields)
-    write_csv(output_dir / "best_leave_one_out_backbone_per_dataset.csv", leave_one_out_best_rows, selection_fields)
-    write_csv(output_dir / "ensemble_candidates.csv", ensemble_candidates, ensemble_fields)
-    write_csv(output_dir / f"top_{args.top_k}_ensemble_candidates.csv", ensemble_candidates[:args.top_k], ensemble_fields)
+    write_csv(output_dir / "fastest_per_csv.csv", fastest_per_csv, fastest_per_csv_fields)
+    write_csv(output_dir / "fastest_per_family.csv", per_family_rows, family_fields)
+    write_csv(output_dir / "fastest_backbone_per_dataset_family.csv", fastest_rows, ["rank", *family_fields])
+    write_csv(output_dir / "overall_time_ranking.csv", overall_rows, overall_fields)
+    write_csv(output_dir / "lightweight_candidate_pool.csv", lightweight_pool, overall_fields)
+    write_csv(output_dir / f"top_{args.top_k}_lightweight_backbones.csv", lightweight_pool[: args.top_k], overall_fields)
 
     write_markdown_summary(
         output_dir / "README.md",
-        args.min_test_acc,
+        families,
         args.top_k,
-        actual_best_rows,
-        overall_rows,
-        best_overall_per_target_rows,
-        leave_one_out_best_rows,
-        ensemble_candidates,
+        fastest_rows,
+        lightweight_pool,
     )
 
     print(f"Resultados salvos em: {output_dir}")
-    print(f"Threshold de teste usado: {args.min_test_acc:.2f}")
-    print(f"Datasets considerados: {', '.join(families)}")
-    print("Arquivos principais:")
-    print(f"  - {output_dir / 'best_backbone_per_dataset.csv'}")
-    print(f"  - {output_dir / 'overall_model_ranking.csv'}")
-    print(f"  - {output_dir / 'best_overall_backbone_per_dataset.csv'}")
-    print(f"  - {output_dir / 'leave_one_out_ranking.csv'}")
-    print(f"  - {output_dir / 'best_leave_one_out_backbone_per_dataset.csv'}")
-    print(f"  - {output_dir / f'top_{args.top_k}_ensemble_candidates.csv'}")
-    print(f"  - {output_dir / 'README.md'}")
+    print(f"Familias consideradas: {', '.join(families)}")
+    print(f"Pool leve principal: {output_dir / 'lightweight_candidate_pool.csv'}")
+    print(f"Top {args.top_k}: {output_dir / f'top_{args.top_k}_lightweight_backbones.csv'}")
 
 
 if __name__ == "__main__":

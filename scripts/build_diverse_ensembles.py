@@ -8,22 +8,20 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.utils.diverse_ensemble import (
-    BackboneMetadata,
-    candidate_score,
-    infer_architecture_group,
-    infer_family,
-    infer_pretraining_group,
-)
+from src.utils.diverse_ensemble import BackboneMetadata, candidate_score
 
 
-DEFAULT_INPUT = "Paths/vibes_backbone_selection/ensemble_candidates.csv"
+DEFAULT_INPUT = "Paths/vibes_backbone_selection/lightweight_candidate_pool.csv"
 DEFAULT_OUTPUT_DIR = "Paths/vibes_backbone_selection/diverse_ensembles"
 
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Constroi ensembles diversos de 4 a 10 backbones a partir dos candidatos do VIBES."
+        description=(
+            "Constroi ensembles cumulativos e gulosos de 4 a 10 backbones. "
+            "A base e um pool leve rankeado por tempo; dentro dele, a selecao "
+            "maximiza diversidade de arquitetura, pretraining e familia."
+        )
     )
     parser.add_argument("--input-csv", default=DEFAULT_INPUT)
     parser.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR)
@@ -31,7 +29,13 @@ def parse_args():
         "--candidate-pool-size",
         type=int,
         default=80,
-        help="Quantidade de candidatos mais baratos considerados na busca gulosa.",
+        help="Quantidade de candidatos mais leves considerados na busca gulosa.",
+    )
+    parser.add_argument(
+        "--max-ensemble-size",
+        type=int,
+        default=10,
+        help="Tamanho maximo da sequencia cumulativa.",
     )
     return parser.parse_args()
 
@@ -45,22 +49,23 @@ def load_candidates(path: Path):
         metadata.append(
             BackboneMetadata(
                 model_name=row["model_name"],
-                family=infer_family(row["model_name"]),
-                architecture_group=infer_architecture_group(row["model_name"]),
-                pretraining_group=infer_pretraining_group(row["model_name"]),
-                avg_time_seconds=float(row["avg_time_seconds_passing"]),
-                avg_test_acc=float(row["avg_test_acc_passing"]),
-                families_passed=tuple(row["families_passed"].split("|")) if row["families_passed"] else tuple(),
+                family=row["family"],
+                architecture_group=row["architecture_group"],
+                pretraining_group=row["pretraining_group"],
+                avg_time_seconds=float(row["avg_family_time_seconds"]),
+                max_time_seconds=float(row["max_family_time_seconds"]),
+                avg_test_acc_report=float(row["avg_test_acc_report"]),
+                families_available=tuple(row["families_available_list"].split("|")) if row["families_available_list"] else tuple(),
             )
         )
     return metadata
 
 
-def build_one_ensemble(candidates: list[BackboneMetadata], size: int):
+def build_greedy_order(candidates: list[BackboneMetadata], max_size: int):
     selected: list[BackboneMetadata] = []
     remaining = candidates[:]
 
-    while remaining and len(selected) < size:
+    while remaining and len(selected) < max_size:
         best_candidate = min(
             remaining,
             key=lambda candidate: candidate_score(selected, candidate),
@@ -73,12 +78,14 @@ def build_one_ensemble(candidates: list[BackboneMetadata], size: int):
 
 def summarize_ensemble(name: str, members: list[BackboneMetadata]):
     avg_time = sum(member.avg_time_seconds for member in members) / len(members)
-    avg_test = sum(member.avg_test_acc for member in members) / len(members)
+    max_time = max(member.max_time_seconds for member in members)
+    avg_test_report = sum(member.avg_test_acc_report for member in members) / len(members)
     return {
         "ensemble_name": name,
         "size": len(members),
         "avg_member_time_seconds": avg_time,
-        "avg_member_test_acc": avg_test,
+        "max_member_time_seconds": max_time,
+        "avg_member_test_acc_report": avg_test_report,
         "families": sorted({member.family for member in members}),
         "architecture_groups": sorted({member.architecture_group for member in members}),
         "pretraining_groups": sorted({member.pretraining_group for member in members}),
@@ -90,8 +97,9 @@ def summarize_ensemble(name: str, members: list[BackboneMetadata]):
                 "architecture_group": member.architecture_group,
                 "pretraining_group": member.pretraining_group,
                 "avg_time_seconds": member.avg_time_seconds,
-                "avg_test_acc": member.avg_test_acc,
-                "families_passed": list(member.families_passed),
+                "max_time_seconds": member.max_time_seconds,
+                "avg_test_acc_report": member.avg_test_acc_report,
+                "families_available": list(member.families_available),
             }
             for member in members
         ],
@@ -100,9 +108,12 @@ def summarize_ensemble(name: str, members: list[BackboneMetadata]):
 
 def write_markdown(path: Path, ensembles: list[dict]):
     lines = [
-        "# Diverse Ensembles",
+        "# Diverse Lightweight Ensembles",
         "",
-        "These ensembles prioritize diversity across architecture, family, and pretraining while keeping member cost low.",
+        "These ensembles are cumulative and greedy.",
+        "They are built in two steps:",
+        "1. Rank backbones by time to create a lightweight pool.",
+        "2. Inside that lightweight pool, add backbones that maximize diversity across architecture, pretraining, and family.",
         "",
     ]
 
@@ -113,18 +124,20 @@ def write_markdown(path: Path, ensembles: list[dict]):
                 "",
                 f"- Size: `{ensemble['size']}`",
                 f"- Avg member time: `{ensemble['avg_member_time_seconds']:.6f}` seconds",
-                f"- Avg member test acc: `{ensemble['avg_member_test_acc']:.4f}`",
+                f"- Max member time: `{ensemble['max_member_time_seconds']:.6f}` seconds",
+                f"- Avg member test acc (report only): `{ensemble['avg_member_test_acc_report']:.4f}`",
                 f"- Architecture groups: `{', '.join(ensemble['architecture_groups'])}`",
                 f"- Pretraining groups: `{', '.join(ensemble['pretraining_groups'])}`",
                 "",
-                "| Backbone | Family | Architecture | Pretraining | Avg Time (s) | Avg Test Acc |",
-                "| --- | --- | --- | --- | --- | --- |",
+                "| Backbone | Family | Architecture | Pretraining | Avg Time (s) | Max Time (s) | Avg Test Acc (report) |",
+                "| --- | --- | --- | --- | --- | --- | --- |",
             ]
         )
         for member in ensemble["members"]:
             lines.append(
                 f"| {member['model_name']} | {member['family']} | {member['architecture_group']} | "
-                f"{member['pretraining_group']} | {member['avg_time_seconds']:.6f} | {member['avg_test_acc']:.4f} |"
+                f"{member['pretraining_group']} | {member['avg_time_seconds']:.6f} | "
+                f"{member['max_time_seconds']:.6f} | {member['avg_test_acc_report']:.4f} |"
             )
         lines.append("")
 
@@ -139,12 +152,16 @@ def main():
     output_dir.mkdir(parents=True, exist_ok=True)
 
     candidates = load_candidates(input_path)
-    candidates = sorted(candidates, key=lambda item: (item.avg_time_seconds, -item.avg_test_acc, item.model_name))
+    candidates = sorted(
+        candidates,
+        key=lambda item: (item.avg_time_seconds, item.max_time_seconds, item.model_name),
+    )
     pool = candidates[: args.candidate_pool_size]
+    greedy_order = build_greedy_order(pool, args.max_ensemble_size)
 
     ensembles = []
-    for size in range(4, 11):
-        members = build_one_ensemble(pool, size)
+    for size in range(4, min(args.max_ensemble_size, len(greedy_order)) + 1):
+        members = greedy_order[:size]
         ensembles.append(summarize_ensemble(f"ensemble_{size}_backbones", members))
 
     json_path = output_dir / "diverse_ensembles.json"
