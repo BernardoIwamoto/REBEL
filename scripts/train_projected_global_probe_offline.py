@@ -15,7 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.models.projected_feature_fusion import ProjectedFeatureFusionModel
+from src.models.projected_feature_fusion import DirectFeatureFusionModel, ProjectedFeatureFusionModel
 from src.utils.experiment_reporting import (
     append_summary_row as append_experiment_summary,
     collect_predictions,
@@ -43,6 +43,12 @@ def parse_args():
     parser.add_argument("--ensemble-name", default=None)
     parser.add_argument("--backbones", nargs="*", default=None)
     parser.add_argument("--proj-dim", type=int, default=256)
+    parser.add_argument(
+        "--fusion-type",
+        choices=("projected", "direct"),
+        default="projected",
+        help="Tipo de fusao offline: projetores por backbone ou concatenacao direta.",
+    )
     parser.add_argument("--hidden-dim", type=int, default=512)
     parser.add_argument("--final-hidden-dim", type=int, default=512)
     parser.add_argument("--dropout", type=float, default=0.2)
@@ -286,12 +292,28 @@ def collect_predictions_for_fusion(model, loader, device):
 
 def append_run_summary_row(row: dict):
     SUMMARY_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
-    write_header = not SUMMARY_CSV_PATH.exists()
-    fieldnames = list(row.keys())
-    with open(SUMMARY_CSV_PATH, "a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        if write_header:
+
+    if not SUMMARY_CSV_PATH.exists():
+        with open(SUMMARY_CSV_PATH, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(row.keys()))
             writer.writeheader()
+            writer.writerow(row)
+        return
+
+    with open(SUMMARY_CSV_PATH, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        existing_rows = list(reader)
+        existing_fields = reader.fieldnames or []
+
+    fieldnames = list(existing_fields)
+    for key in row:
+        if key not in fieldnames:
+            fieldnames.append(key)
+
+    with open(SUMMARY_CSV_PATH, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(existing_rows)
         writer.writerow(row)
 
 
@@ -312,7 +334,10 @@ def lookup_extraction_time(dataset_name: str, ensemble_name: str):
 def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble_name: str):
     set_seed(args.seed)
     low_data_suffix = build_low_data_suffix(args.train_samples_per_class)
-    run_name = f"{dataset_name}_{ensemble_name}_proj{args.proj_dim}_offline"
+    fusion_type = getattr(args, "fusion_type", "projected")
+    proj_dim = getattr(args, "proj_dim", 256)
+    fusion_suffix = f"proj{proj_dim}" if fusion_type == "projected" else "direct"
+    run_name = f"{dataset_name}_{ensemble_name}_{fusion_suffix}_offline"
     if low_data_suffix:
         run_name = f"{run_name}_{low_data_suffix}"
 
@@ -379,14 +404,22 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
     val_loader = make_loader(val_features, val_labels, args.batch_size, shuffle=False)
     test_loader = make_loader(test_features, test_labels, args.batch_size, shuffle=False)
 
-    model = ProjectedFeatureFusionModel(
-        feature_dims=feature_dims,
-        num_classes=num_classes,
-        proj_dim=args.proj_dim,
-        hidden_dim=args.hidden_dim,
-        dropout=args.dropout,
-        final_hidden_dim=args.final_hidden_dim,
-    ).to(device)
+    if fusion_type == "direct":
+        model = DirectFeatureFusionModel(
+            feature_dims=feature_dims,
+            num_classes=num_classes,
+            dropout=args.dropout,
+            final_hidden_dim=args.final_hidden_dim,
+        ).to(device)
+    else:
+        model = ProjectedFeatureFusionModel(
+            feature_dims=feature_dims,
+            num_classes=num_classes,
+            proj_dim=proj_dim,
+            hidden_dim=args.hidden_dim,
+            dropout=args.dropout,
+            final_hidden_dim=args.final_hidden_dim,
+        ).to(device)
 
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
@@ -399,7 +432,8 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
     print("Run name:", run_name)
     print("Backbones:", ", ".join(backbone_names))
     print("Feature dims:", feature_dims)
-    print("Projected dim per backbone:", args.proj_dim)
+    print("Fusion type:", fusion_type)
+    print("Projected dim per backbone:", proj_dim if fusion_type == "projected" else 0)
     print("Final concat dim:", model.concat_dim)
     print("Num classes:", num_classes)
     print("Train samples per class:", args.train_samples_per_class or "all")
@@ -414,7 +448,8 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
         "val_acc": [],
         "backbone_names": backbone_names,
         "feature_dims": feature_dims,
-        "proj_dim": args.proj_dim,
+        "fusion_type": fusion_type,
+        "proj_dim": proj_dim if fusion_type == "projected" else 0,
         "concat_dim": model.concat_dim,
         "low_data": {
             "train_samples_per_class": args.train_samples_per_class,
@@ -507,6 +542,7 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
         "dataset_name": dataset_name,
         "backbone_names": backbone_names,
         "feature_dim": model.concat_dim,
+        "fusion_type": fusion_type,
         "linear_probe_total_params": total_params,
         "linear_probe_trainable_params": trainable_params,
         "manual_fields": {
@@ -537,7 +573,8 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
             "ensemble_name": ensemble_name,
             "run_name": run_name,
             "ensemble_size": len(backbone_names),
-            "proj_dim": args.proj_dim,
+            "fusion_type": fusion_type,
+            "proj_dim": proj_dim if fusion_type == "projected" else 0,
             "concat_dim": model.concat_dim,
             "num_classes": num_classes,
             "train_samples_per_class": args.train_samples_per_class,

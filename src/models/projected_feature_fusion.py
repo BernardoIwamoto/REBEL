@@ -62,3 +62,28 @@ class ProjectedFeatureFusionModel(nn.Module):
         ]
         concat = torch.cat(projected, dim=1)
         return self.classifier(concat)
+
+
+class DirectFeatureFusionModel(nn.Module):
+    def __init__(
+        self,
+        feature_dims: list[int],
+        num_classes: int,
+        dropout: float = 0.2,
+        final_hidden_dim: int = 512,
+    ):
+        super().__init__()
+
+        self.feature_dims = feature_dims
+        self.proj_dim = 0
+        self.concat_dim = sum(feature_dims)
+        self.classifier = nn.Sequential(
+            nn.Linear(self.concat_dim, final_hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(final_hidden_dim, num_classes),
+        )
+
+    def forward(self, features_list: list[torch.Tensor]) -> torch.Tensor:
+        concat = torch.cat(features_list, dim=1)
+        return self.classifier(concat)
