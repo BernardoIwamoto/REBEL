@@ -1,0 +1,5 @@
+dataset,model_name,model_type,experiment_type,test_acc,f1_weighted,precision_weighted,recall_weighted
+CIFAR-10,eva_giant_patch14_clip_224.merged2b,Single,single_backbone_offline,0.9865,0.9865116594057456,0.9865758673764836,0.9865
+EuroSAT,eva_giant_patch14_clip_224.merged2b,Single,single_backbone_offline,0.9572222222222222,0.9572762491592072,0.9577307325750376,0.9572222222222224
+GTSRB,eva_giant_patch14_clip_224.merged2b,Single,single_backbone_offline,0.936104513064133,0.9362905317150708,0.9393483064090068,0.936104513064133
+Other,eva02_large_patch14_clip_224.merged2b,Single,single_backbone_offline,0.9894291754756872,0.9894275952838724,0.9902259517132272,0.9894291754756872

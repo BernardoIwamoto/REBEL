@@ -1,0 +1,4 @@
+,test_acc,test_acc,test_acc,test_acc,test_acc,f1_weighted,f1_weighted,f1_weighted,f1_weighted,precision_weighted,precision_weighted,recall_weighted,recall_weighted,linear_probe_total_params,linear_probe_total_params,linear_probe_total_params
+,count,mean,std,min,max,mean,std,min,max,mean,std,mean,std,mean,min,max
+model_type,,,,,,,,,,,,,,,,
+Single,92,0.8326007909154107,0.14318484172672236,0.2467067815905025,0.9894291754756872,0.8316070901272835,0.14490822709589615,0.2284761076870601,0.9894275952838724,0.8375285961050223,0.1369593123657623,0.8326007909154107,0.14318484172672236,887723.3695652174,1290,3714150

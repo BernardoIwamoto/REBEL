@@ -14,6 +14,7 @@ from src.utils.experiment_reporting import (
     write_detailed_report,
 )
 from src.utils.feature_paths import build_single_feature_stem
+from src.utils.low_data import build_low_data_suffix, select_samples_per_class_indices
 from src.utils.tracking import build_emissions_tracker
 
 # CONFIG
@@ -48,6 +49,22 @@ def parse_args():
         action="store_true",
         help="Ativa CodeCarbon se a biblioteca estiver instalada.",
     )
+    parser.add_argument(
+        "--train-samples-per-class",
+        type=int,
+        default=10,
+        help="Numero de amostras de treino por classe. Use 0 para usar todas.",
+    )
+    parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
+    parser.add_argument("--epochs", type=int, default=EPOCHS)
+    parser.add_argument("--lr", type=float, default=LR)
+    parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument(
+        "--device",
+        choices=("auto", "cuda", "cpu"),
+        default="auto",
+        help="Dispositivo usado no treino.",
+    )
     return parser.parse_args()
 
 
@@ -70,13 +87,17 @@ def main():
     backbone_name = args.backbone_name
     dataset_name = args.dataset.lower()
     feature_stem = build_single_feature_stem(dataset_name, backbone_name)
-    run_name = feature_stem
+    low_data_suffix = build_low_data_suffix(args.train_samples_per_class)
+    run_name = f"{feature_stem}_{low_data_suffix}" if low_data_suffix else feature_stem
     report_path = f"Paths/report_linear_probe_offline_{run_name}.txt"
     report_json_path = f"Paths/report_linear_probe_offline_{run_name}.json"
 
-    set_seed(SEED)
+    set_seed(args.seed)
 
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if args.device == "auto":
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    else:
+        device = torch.device(args.device)
     tracker = build_emissions_tracker(
         enabled=args.use_codecarbon,
         output_dir="Paths",
@@ -102,20 +123,28 @@ def main():
     )
     num_classes = len(label_mapping)
 
+    train_indices = select_samples_per_class_indices(
+        train_labels,
+        samples_per_class=args.train_samples_per_class,
+        seed=args.seed,
+    )
+    train_features = train_features[train_indices]
+    train_labels = train_labels[train_indices]
+
     feature_dim = train_features.shape[1]
 
     train_dataset = TensorDataset(train_features, train_labels)
     val_dataset = TensorDataset(val_features, val_labels)
     test_dataset = TensorDataset(test_features, test_labels)
 
-    train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
-    val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE)
-    test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE)
+    train_loader = DataLoader(train_dataset, batch_size=args.batch_size, shuffle=True)
+    val_loader = DataLoader(val_dataset, batch_size=args.batch_size)
+    test_loader = DataLoader(test_dataset, batch_size=args.batch_size)
 
     model = nn.Linear(feature_dim, num_classes).to(device)
 
     criterion = nn.CrossEntropyLoss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=LR)
+    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
 
     total_params = sum(p.numel() for p in model.parameters())
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -126,6 +155,8 @@ def main():
     print("Trainable params:", trainable_params)
     print("Feature dim:", feature_dim)
     print("Num classes:", num_classes)
+    print("Train samples per class:", args.train_samples_per_class or "all")
+    print("Train samples used:", train_labels.numel())
 
     best_acc = 0
 
@@ -135,7 +166,7 @@ def main():
         "val_acc": [],
     }
 
-    for epoch in range(EPOCHS):
+    for epoch in range(args.epochs):
         model.train()
         total_loss = 0
 
@@ -235,6 +266,11 @@ def main():
             "notes": "Adicionar aqui detalhes extras do experimento, se necessario.",
         },
         "label_mapping": label_mapping,
+        "low_data": {
+            "train_samples_per_class": args.train_samples_per_class,
+            "train_samples_used": int(train_labels.numel()),
+            "seed": args.seed,
+        },
         "final_train_loss": history["train_loss"][-1],
         "final_val_loss": history["val_loss"][-1],
         "best_val_acc": best_acc,

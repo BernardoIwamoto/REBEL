@@ -15,6 +15,8 @@ class TimmRGBBackbone(Backbone):
         self.model_name = model_name
         self.model = timm.create_model(model_name, pretrained=pretrained, num_classes=0)
         self._feature_dim = int(getattr(self.model, "num_features"))
+        input_size = getattr(self.model, "pretrained_cfg", {}).get("input_size", (3, 224, 224))
+        self.input_size = (int(input_size[-2]), int(input_size[-1]))
 
     def _normalize_features(self, features: torch.Tensor) -> torch.Tensor:
         if not isinstance(features, torch.Tensor):

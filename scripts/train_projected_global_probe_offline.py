@@ -23,6 +23,7 @@ from src.utils.experiment_reporting import (
     write_detailed_report,
 )
 from src.utils.feature_paths import build_single_feature_stem
+from src.utils.low_data import build_low_data_suffix, select_samples_per_class_indices
 from src.utils.tracking import build_emissions_tracker
 
 
@@ -50,6 +51,23 @@ def parse_args():
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--use-codecarbon", action="store_true")
+    parser.add_argument(
+        "--device",
+        choices=("auto", "cuda", "cpu"),
+        default="auto",
+        help="Dispositivo usado no treino.",
+    )
+    parser.add_argument(
+        "--train-samples-per-class",
+        type=int,
+        default=10,
+        help="Numero de amostras de treino por classe. Use 0 para usar todas.",
+    )
+    parser.add_argument(
+        "--skip-feature-finite-check",
+        action="store_true",
+        help="Pula a verificacao de NaN/Inf nas features carregadas.",
+    )
     return parser.parse_args()
 
 
@@ -89,27 +107,137 @@ def remap_labels(*label_tensors):
     return remapped, mapping
 
 
-def load_features_for_split(dataset_name: str, backbone_names: list[str], split_name: str):
+def _load_tensor(path: str):
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"Arquivo nao encontrado: {path}")
+    return torch.load(path)
+
+
+def _validate_backbone_split_tensors(
+    backbone_name: str,
+    split_name: str,
+    features: torch.Tensor,
+    labels: torch.Tensor,
+    check_finite: bool,
+):
+    if features.ndim != 2:
+        raise ValueError(
+            f"Features de {backbone_name}/{split_name} deveriam ser 2D, "
+            f"mas vieram com shape {tuple(features.shape)}."
+        )
+
+    if labels.ndim != 1:
+        raise ValueError(
+            f"Labels de {backbone_name}/{split_name} deveriam ser 1D, "
+            f"mas vieram com shape {tuple(labels.shape)}."
+        )
+
+    if features.shape[0] != labels.shape[0]:
+        raise ValueError(
+            f"Numero de amostras inconsistente em {backbone_name}/{split_name}: "
+            f"features={features.shape[0]}, labels={labels.shape[0]}."
+        )
+
+    if check_finite and not torch.isfinite(features).all():
+        raise ValueError(f"Features de {backbone_name}/{split_name} contem NaN ou Inf.")
+
+
+def _assert_same_labels(
+    reference_backbone: str,
+    reference_labels: torch.Tensor,
+    backbone_name: str,
+    labels: torch.Tensor,
+    split_name: str,
+):
+    if labels.shape != reference_labels.shape:
+        raise ValueError(
+            f"Labels com shapes diferentes no split {split_name}: "
+            f"{reference_backbone}={tuple(reference_labels.shape)}, "
+            f"{backbone_name}={tuple(labels.shape)}."
+        )
+
+    if not torch.equal(labels, reference_labels):
+        mismatch = labels != reference_labels
+        mismatch_count = int(mismatch.sum().item())
+        first_indices = mismatch.nonzero(as_tuple=False).flatten()[:10].tolist()
+        raise ValueError(
+            f"Labels desalinhadas no split {split_name}: {backbone_name} difere de "
+            f"{reference_backbone} em {mismatch_count} posicoes. "
+            f"Primeiros indices: {first_indices}."
+        )
+
+
+def load_features_for_split(
+    dataset_name: str,
+    backbone_names: list[str],
+    split_name: str,
+    check_finite: bool = True,
+):
     features = []
     labels = None
+    reference_backbone = None
 
     for backbone_name in backbone_names:
         feature_stem = build_single_feature_stem(dataset_name, backbone_name)
-        backbone_features = torch.load(
-            os.path.join(FEATURES_DIR, f"features_{feature_stem}_{split_name}.pt")
-        )
-        backbone_labels = torch.load(
-            os.path.join(FEATURES_DIR, f"labels_{feature_stem}_{split_name}.pt")
+        features_path = os.path.join(FEATURES_DIR, f"features_{feature_stem}_{split_name}.pt")
+        labels_path = os.path.join(FEATURES_DIR, f"labels_{feature_stem}_{split_name}.pt")
+        backbone_features = _load_tensor(features_path)
+        backbone_labels = _load_tensor(labels_path).long()
+
+        _validate_backbone_split_tensors(
+            backbone_name=backbone_name,
+            split_name=split_name,
+            features=backbone_features,
+            labels=backbone_labels,
+            check_finite=check_finite,
         )
 
         features.append(backbone_features)
         if labels is None:
             labels = backbone_labels
+            reference_backbone = backbone_name
+        else:
+            _assert_same_labels(
+                reference_backbone=reference_backbone,
+                reference_labels=labels,
+                backbone_name=backbone_name,
+                labels=backbone_labels,
+                split_name=split_name,
+            )
 
     if labels is None:
         raise RuntimeError(f"Nenhuma feature foi carregada para o split {split_name}.")
 
     return features, labels
+
+
+def validate_feature_dims_across_splits(
+    backbone_names: list[str],
+    train_features: list[torch.Tensor],
+    val_features: list[torch.Tensor],
+    test_features: list[torch.Tensor],
+):
+    for backbone_name, train, val, test in zip(
+        backbone_names,
+        train_features,
+        val_features,
+        test_features,
+    ):
+        dims = (train.shape[1], val.shape[1], test.shape[1])
+        if len(set(dims)) != 1:
+            raise ValueError(
+                f"Dimensao de features inconsistente para {backbone_name}: "
+                f"train={dims[0]}, val={dims[1]}, test={dims[2]}."
+            )
+
+
+def print_split_sanity_summary(split_name: str, features: list[torch.Tensor], labels: torch.Tensor):
+    feature_shapes = [tuple(feature.shape) for feature in features]
+    unique_labels = torch.unique(labels).numel()
+    print(
+        f"Sanity {split_name}: samples={labels.shape[0]}, "
+        f"classes={unique_labels}, feature_shapes={feature_shapes}"
+    )
 
 
 def make_loader(features_list, labels, batch_size: int, shuffle: bool):
@@ -183,9 +311,15 @@ def lookup_extraction_time(dataset_name: str, ensemble_name: str):
 
 def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble_name: str):
     set_seed(args.seed)
+    low_data_suffix = build_low_data_suffix(args.train_samples_per_class)
     run_name = f"{dataset_name}_{ensemble_name}_proj{args.proj_dim}_offline"
+    if low_data_suffix:
+        run_name = f"{run_name}_{low_data_suffix}"
 
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if args.device == "auto":
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    else:
+        device = torch.device(args.device)
     tracker = build_emissions_tracker(
         enabled=args.use_codecarbon,
         output_dir="Paths",
@@ -195,9 +329,34 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
     if tracker is not None:
         tracker.start()
 
-    train_features, train_labels = load_features_for_split(dataset_name, backbone_names, "train")
-    val_features, val_labels = load_features_for_split(dataset_name, backbone_names, "val")
-    test_features, test_labels = load_features_for_split(dataset_name, backbone_names, "test")
+    check_finite = not args.skip_feature_finite_check
+    train_features, train_labels = load_features_for_split(
+        dataset_name,
+        backbone_names,
+        "train",
+        check_finite=check_finite,
+    )
+    val_features, val_labels = load_features_for_split(
+        dataset_name,
+        backbone_names,
+        "val",
+        check_finite=check_finite,
+    )
+    test_features, test_labels = load_features_for_split(
+        dataset_name,
+        backbone_names,
+        "test",
+        check_finite=check_finite,
+    )
+    validate_feature_dims_across_splits(
+        backbone_names,
+        train_features,
+        val_features,
+        test_features,
+    )
+    print_split_sanity_summary("train", train_features, train_labels)
+    print_split_sanity_summary("val", val_features, val_labels)
+    print_split_sanity_summary("test", test_features, test_labels)
 
     (train_labels, val_labels, test_labels), label_mapping = remap_labels(
         train_labels,
@@ -207,6 +366,14 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
     num_classes = len(label_mapping)
 
     feature_dims = [features.shape[1] for features in train_features]
+
+    train_indices = select_samples_per_class_indices(
+        train_labels,
+        samples_per_class=args.train_samples_per_class,
+        seed=args.seed,
+    )
+    train_features = [features[train_indices] for features in train_features]
+    train_labels = train_labels[train_indices]
 
     train_loader = make_loader(train_features, train_labels, args.batch_size, shuffle=True)
     val_loader = make_loader(val_features, val_labels, args.batch_size, shuffle=False)
@@ -235,6 +402,8 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
     print("Projected dim per backbone:", args.proj_dim)
     print("Final concat dim:", model.concat_dim)
     print("Num classes:", num_classes)
+    print("Train samples per class:", args.train_samples_per_class or "all")
+    print("Train samples used:", train_labels.numel())
     print("Total params:", total_params)
     print("Trainable params:", trainable_params)
 
@@ -247,6 +416,17 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
         "feature_dims": feature_dims,
         "proj_dim": args.proj_dim,
         "concat_dim": model.concat_dim,
+        "low_data": {
+            "train_samples_per_class": args.train_samples_per_class,
+            "train_samples_used": int(train_labels.numel()),
+            "seed": args.seed,
+        },
+        "consistency_checks": {
+            "labels_aligned_between_backbones": True,
+            "feature_rows_match_labels": True,
+            "feature_dims_match_across_splits": True,
+            "feature_finite_check": check_finite,
+        },
     }
 
     for epoch in range(args.epochs):
@@ -336,11 +516,13 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
             "notes": "Fusao offline com projetores por backbone e classificador final.",
         },
         "label_mapping": label_mapping,
+        "low_data": history["low_data"],
         "final_train_loss": history["train_loss"][-1],
         "final_val_loss": history["val_loss"][-1],
         "best_val_acc": best_acc,
         "test_acc": test_acc,
         "test_metrics": test_metrics,
+        "consistency_checks": history["consistency_checks"],
     }
 
     write_detailed_report(report_data, report_path, report_json_path)
@@ -358,6 +540,8 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
             "proj_dim": args.proj_dim,
             "concat_dim": model.concat_dim,
             "num_classes": num_classes,
+            "train_samples_per_class": args.train_samples_per_class,
+            "train_samples_used": int(train_labels.numel()),
             "best_val_acc": best_acc,
             "test_acc": test_acc,
             "precision_macro": test_metrics["precision_macro"],
@@ -377,6 +561,17 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
     print(f"JSON report saved to:     {report_json_path}")
     if emissions is not None:
         print(f"CodeCarbon emissions (kg CO2eq): {emissions}")
+
+    return {
+        "dataset_name": dataset_name,
+        "ensemble_name": ensemble_name,
+        "run_name": run_name,
+        "seed": args.seed,
+        "test_acc": test_acc,
+        "f1_macro": test_metrics["f1_macro"],
+        "f1_weighted": test_metrics["f1_weighted"],
+        "test_metrics": test_metrics,
+    }
 
 
 def main():
