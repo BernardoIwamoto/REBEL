@@ -1,12 +1,13 @@
 import csv
 import json
 import os
+from pathlib import Path
 
 import torch
 
 
-SUMMARY_CSV_PATH = "Paths/experiment_summary.csv"
-SUMMARY_JSONL_PATH = "Paths/experiment_summary.jsonl"
+SUMMARY_CSV_PATH = "experiment_summary.csv"
+SUMMARY_JSONL_PATH = "experiment_summary.jsonl"
 
 
 def build_confusion_matrix(preds, labels, num_classes):
@@ -136,7 +137,9 @@ def write_detailed_report(report_data, txt_path, json_path):
 
 
 def append_summary_row(report_data):
-    os.makedirs(os.path.dirname(SUMMARY_CSV_PATH), exist_ok=True)
+    summary_parent = Path(SUMMARY_CSV_PATH).parent
+    if str(summary_parent) != ".":
+        summary_parent.mkdir(parents=True, exist_ok=True)
 
     row = {
         "experiment_type": report_data["experiment_type"],

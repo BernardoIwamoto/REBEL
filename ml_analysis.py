@@ -14,7 +14,7 @@ plt.rcParams['figure.figsize'] = (14, 8)
 plt.rcParams['font.size'] = 10
 
 # Load data
-csv_path = 'Paths/experiment_summary.csv'
+csv_path = 'experiment_summary.csv'
 df = pd.read_csv(csv_path)
 
 print("=" * 80)

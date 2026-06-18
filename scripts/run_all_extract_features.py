@@ -82,7 +82,7 @@ def main():
         subprocess.run(cmd, check=True, env=env)
 
     print("\nTodas as extracoes terminaram.")
-    print("Resumo salvo em: Paths/extract_features_summary.csv")
+    print("Resumo salvo em: extract_features_summary.csv")
 
 
 if __name__ == "__main__":

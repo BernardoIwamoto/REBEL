@@ -30,8 +30,8 @@ from src.utils.tracking import build_emissions_tracker
 DEFAULT_ENSEMBLE_JSON = "Paths/vibes_backbone_selection/diverse_ensembles/diverse_ensembles.json"
 FEATURES_DIR = "features"
 DEFAULT_RGB_DATASETS = ["eurosat_rgb", "cifar10", "flowers102", "gtsrb"]
-SUMMARY_CSV_PATH = Path("Paths/train_projected_global_probe_offline_summary.csv")
-EXTRACTION_SUMMARY_CSV_PATH = Path("Paths/extract_ensemble_features_summary.csv")
+SUMMARY_CSV_PATH = Path("train_projected_global_probe_offline_summary.csv")
+EXTRACTION_SUMMARY_CSV_PATH = Path("extract_ensemble_features_summary.csv")
 
 
 def parse_args():
@@ -533,6 +533,9 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
         f"Paths/history_projected_global_probe_offline_{run_name}.pt",
     )
 
+    extraction_seconds, extraction_minutes = lookup_extraction_time(dataset_name, ensemble_name)
+    feature_extraction_time = extraction_seconds if extraction_seconds != "" else "PREENCHER_MANUALMENTE"
+
     report_path = f"Paths/report_projected_global_probe_offline_{run_name}.txt"
     report_json_path = f"Paths/report_projected_global_probe_offline_{run_name}.json"
     report_data = {
@@ -546,7 +549,7 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
         "linear_probe_total_params": total_params,
         "linear_probe_trainable_params": trainable_params,
         "manual_fields": {
-            "feature_extraction_time": "PREENCHER_MANUALMENTE",
+            "feature_extraction_time": feature_extraction_time,
             "backbone_total_params": "PREENCHER_MANUALMENTE",
             "backbone_trainable_params": "0 (backbones congelados)",
             "notes": "Fusao offline com projetores por backbone e classificador final.",
@@ -565,7 +568,6 @@ def run_for_dataset(args, dataset_name: str, backbone_names: list[str], ensemble
     append_experiment_summary(report_data)
 
     emissions = tracker.stop() if tracker is not None else None
-    extraction_seconds, extraction_minutes = lookup_extraction_time(dataset_name, ensemble_name)
 
     append_run_summary_row(
         {

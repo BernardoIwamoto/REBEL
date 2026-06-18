@@ -16,7 +16,7 @@ from src.utils.feature_paths import build_single_feature_stem
 
 DEFAULT_ENSEMBLE_JSON = "Paths/vibes_backbone_selection/diverse_ensembles/diverse_ensembles.json"
 DEFAULT_RGB_DATASETS = ["eurosat_rgb", "cifar10", "flowers102", "gtsrb"]
-SUMMARY_CSV_PATH = Path("Paths/extract_ensemble_features_summary.csv")
+SUMMARY_CSV_PATH = Path("extract_ensemble_features_summary.csv")
 
 
 def parse_args():

@@ -76,7 +76,7 @@ def main():
         )
 
     print("\nTodos os experimentos offline terminaram.")
-    print("Resumo unificado salvo em: Paths/experiment_summary.csv")
+    print("Resumo unificado salvo em: experiment_summary.csv")
 
 
 if __name__ == "__main__":

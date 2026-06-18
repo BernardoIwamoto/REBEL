@@ -4,10 +4,10 @@ from pathlib import Path
 
 
 PATHS_DIR = Path("Paths")
-EXPERIMENT_SUMMARY_PATH = PATHS_DIR / "experiment_summary.csv"
+EXPERIMENT_SUMMARY_PATH = Path("experiment_summary.csv")
 BACKBONE_PARAMS_PATH = PATHS_DIR / "backbone_params.csv"
-OUTPUT_CSV_PATH = PATHS_DIR / "model_comparison_table.csv"
-OUTPUT_MD_PATH = PATHS_DIR / "model_comparison_table.md"
+OUTPUT_CSV_PATH = Path("model_comparison_table.csv")
+OUTPUT_MD_PATH = Path("model_comparison_table.md")
 
 
 def load_experiment_rows():

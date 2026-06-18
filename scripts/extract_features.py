@@ -259,7 +259,7 @@ def save_report(feature_stem, backbone_name, report_data):
         + report_data["splits"]["test"]["elapsed_seconds"]
     )
 
-    summary_path = REPORTS_DIR / "extract_features_summary.csv"
+    summary_path = Path("extract_features_summary.csv")
     row = {
         "dataset_name": report_data["dataset_name"],
         "backbone_name": backbone_name,

@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 
 
-SUMMARY_PATH = Path("Paths/experiment_summary.csv")
+SUMMARY_PATH = Path("experiment_summary.csv")
 SUPPORTED_DATASETS = ("eurosat_rgb", "cifar10", "flowers102", "gtsrb")
 SUPPORTED_EXPERIMENT_TYPES = ("single_backbone_offline", "projected_global_offline")
 
