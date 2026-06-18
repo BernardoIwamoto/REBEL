@@ -16,10 +16,11 @@ from src.utils.feature_paths import build_single_feature_stem
 
 
 DEFAULT_ENSEMBLE_JSON = Path("Paths/vibes_backbone_selection/diverse_ensembles/diverse_ensembles.json")
-DEFAULT_OUTPUT_CSV = Path("ablation_projection_summary.csv")
+DEFAULT_OUTPUT_CSV = Path("ablation_projection_v2_summary.csv")
 DEFAULT_DATASETS = ("cifar10", "gtsrb", "flowers102", "eurosat_rgb")
 DEFAULT_ENSEMBLE_NAME = "ensemble_9_backbones"
 FEATURES_DIR = Path("features")
+REGIMES = (("full", 0), ("10-shot", 10))
 
 
 def parse_args():
@@ -37,7 +38,12 @@ def parse_args():
     parser.add_argument("--epochs", type=int, default=60)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--train-samples-per-class", type=int, default=10)
+    parser.add_argument(
+        "--regimes",
+        nargs="+",
+        choices=[regime for regime, _ in REGIMES],
+        default=[regime for regime, _ in REGIMES],
+    )
     parser.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto")
     parser.add_argument("--feature-batch-size", type=int, default=64)
     parser.add_argument("--skip-feature-extraction", action="store_true")
@@ -98,7 +104,12 @@ def ensure_features(args, backbone_names: list[str]):
             run_dataset_extraction(extraction_args, dataset_name)
 
 
-def make_training_args(args, fusion_type: str, proj_dim: int):
+def selected_regimes(args):
+    regime_map = dict(REGIMES)
+    return [(name, regime_map[name]) for name in args.regimes]
+
+
+def make_training_args(args, fusion_type: str, proj_dim: int, train_samples_per_class: int):
     return Namespace(
         ensemble_json=None,
         ensemble_name=None,
@@ -114,14 +125,14 @@ def make_training_args(args, fusion_type: str, proj_dim: int):
         seed=args.seed,
         use_codecarbon=args.use_codecarbon,
         device=args.device,
-        train_samples_per_class=args.train_samples_per_class,
+        train_samples_per_class=train_samples_per_class,
         skip_feature_finite_check=args.skip_feature_finite_check,
     )
 
 
 def append_ablation_row(output_csv: Path, row: dict):
     output_csv.parent.mkdir(parents=True, exist_ok=True)
-    fieldnames = ["fusion_type", "d_p", "dataset", "test_acc", "f1_macro", "f1_weighted"]
+    fieldnames = ["fusion_type", "d_p", "dataset", "regime", "test_acc", "f1_macro", "f1_weighted"]
     write_header = not output_csv.exists()
     with open(output_csv, "a", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
@@ -130,8 +141,26 @@ def append_ablation_row(output_csv: Path, row: dict):
         writer.writerow(row)
 
 
-def main():
-    args = parse_args()
+def row_key(row: dict):
+    return (row["fusion_type"], str(row["d_p"]), row["dataset"], row["regime"])
+
+
+def load_existing_rows(output_csv: Path):
+    if not output_csv.exists():
+        return []
+
+    with open(output_csv, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+
+    expected_fields = {"fusion_type", "d_p", "dataset", "regime", "test_acc", "f1_macro", "f1_weighted"}
+    if rows and expected_fields - set(rows[0]):
+        missing = sorted(expected_fields - set(rows[0]))
+        raise ValueError(f"{output_csv} is missing resume columns: {missing}")
+
+    return rows
+
+
+def run(args):
     backbone_names = load_ensemble_backbones(args.ensemble_json, args.ensemble_name)
     variants = [
         ("direct_concat", "direct", 0),
@@ -144,31 +173,51 @@ def main():
     print(f"Projection ablation uses {args.ensemble_name}:")
     print(", ".join(backbone_names))
 
-    if args.output_csv.exists():
-        args.output_csv.unlink()
+    existing_rows = load_existing_rows(args.output_csv)
+    completed_keys = {row_key(row) for row in existing_rows}
+    if existing_rows:
+        print(
+            f"Projection resume enabled: found {len(completed_keys)} completed rows "
+            f"in {args.output_csv}."
+        )
 
     ensure_features(args, backbone_names)
 
+    regimes = selected_regimes(args)
     for fusion_label, fusion_type, proj_dim in variants:
         variant_name = "direct" if fusion_type == "direct" else f"proj{proj_dim}"
         ensemble_name = f"ablation_projection_{args.ensemble_name}_{variant_name}"
-        training_args = make_training_args(args, fusion_type, proj_dim)
 
-        for dataset_name in args.datasets:
-            result = run_for_dataset(training_args, dataset_name, backbone_names, ensemble_name)
-            append_ablation_row(
-                args.output_csv,
-                {
+        for regime, train_samples_per_class in regimes:
+            training_args = make_training_args(args, fusion_type, proj_dim, train_samples_per_class)
+            for dataset_name in args.datasets:
+                expected_key = (fusion_label, str(proj_dim), dataset_name, regime)
+                if expected_key in completed_keys:
+                    print(
+                        "Skipping completed projection run: "
+                        f"fusion_type={fusion_label}, d_p={proj_dim}, "
+                        f"dataset={dataset_name}, regime={regime}"
+                    )
+                    continue
+
+                result = run_for_dataset(training_args, dataset_name, backbone_names, ensemble_name)
+                row = {
                     "fusion_type": fusion_label,
                     "d_p": proj_dim,
                     "dataset": dataset_name,
+                    "regime": regime,
                     "test_acc": result["test_acc"],
                     "f1_macro": result["f1_macro"],
                     "f1_weighted": result["f1_weighted"],
-                },
-            )
+                }
+                append_ablation_row(args.output_csv, row)
+                completed_keys.add(row_key(row))
 
     print(f"Ablation summary saved to: {args.output_csv}")
+
+
+def main():
+    run(parse_args())
 
 
 if __name__ == "__main__":

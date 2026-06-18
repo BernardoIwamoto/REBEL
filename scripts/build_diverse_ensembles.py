@@ -8,11 +8,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.utils.diverse_ensemble import BackboneMetadata, candidate_score
+from src.utils.diverse_ensemble import BackboneMetadata, candidate_score_pretraining_first
 
 
 DEFAULT_INPUT = "Paths/vibes_backbone_selection/lightweight_candidate_pool.csv"
-DEFAULT_OUTPUT_DIR = "Paths/vibes_backbone_selection/diverse_ensembles"
+DEFAULT_OUTPUT_DIR = "Paths/vibes_backbone_selection/diverse_ensembles_pretraining_first"
 
 
 def parse_args():
@@ -20,7 +20,7 @@ def parse_args():
         description=(
             "Constroi ensembles cumulativos e gulosos de 4 a 10 backbones. "
             "A base e um pool leve rankeado por tempo; dentro dele, a selecao "
-            "maximiza diversidade de arquitetura, pretraining e familia."
+            "maximiza diversidade priorizando pretraining, depois arquitetura e familia."
         )
     )
     parser.add_argument("--input-csv", default=DEFAULT_INPUT)
@@ -68,7 +68,7 @@ def build_greedy_order(candidates: list[BackboneMetadata], max_size: int):
     while remaining and len(selected) < max_size:
         best_candidate = min(
             remaining,
-            key=lambda candidate: candidate_score(selected, candidate),
+            key=lambda candidate: candidate_score_pretraining_first(selected, candidate),
         )
         selected.append(best_candidate)
         remaining = [candidate for candidate in remaining if candidate.model_name != best_candidate.model_name]
@@ -108,12 +108,12 @@ def summarize_ensemble(name: str, members: list[BackboneMetadata]):
 
 def write_markdown(path: Path, ensembles: list[dict]):
     lines = [
-        "# Diverse Lightweight Ensembles",
+        "# Diverse Lightweight Ensembles - Pretraining First",
         "",
         "These ensembles are cumulative and greedy.",
         "They are built in two steps:",
         "1. Rank backbones by time to create a lightweight pool.",
-        "2. Inside that lightweight pool, add backbones that maximize diversity across architecture, pretraining, and family.",
+        "2. Inside that lightweight pool, add backbones that maximize diversity across pretraining, architecture, and family.",
         "",
     ]
 
@@ -162,7 +162,7 @@ def main():
     ensembles = []
     for size in range(4, min(args.max_ensemble_size, len(greedy_order)) + 1):
         members = greedy_order[:size]
-        ensembles.append(summarize_ensemble(f"ensemble_{size}_backbones", members))
+        ensembles.append(summarize_ensemble(f"pretraining_first_ensemble_{size}_backbones", members))
 
     json_path = output_dir / "diverse_ensembles.json"
     md_path = output_dir / "diverse_ensembles.md"

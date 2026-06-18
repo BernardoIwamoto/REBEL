@@ -1,6 +1,7 @@
 import argparse
 import json
 import time
+import warnings
 from pathlib import Path
 import sys
 
@@ -17,12 +18,19 @@ from src.utils.feature_paths import build_single_feature_stem
 from src.utils.tracking import build_emissions_tracker
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-BATCH_SIZE = 64
+BATCH_SIZE = 32
 BACKBONE_NAME = "vit_16_dino"  
 FEATURES_DIR = "features"
 REPORTS_DIR = Path("Paths")
 ALL_SPLITS = ("train", "val", "test")
 RGB_DATASETS = ("eurosat_rgb", "flowers102", "cifar10", "gtsrb")
+
+warnings.filterwarnings(
+    "ignore",
+    message=r".*align should be passed as Python or NumPy boolean.*",
+    category=Warning,
+    module=r"torchvision\.datasets\.cifar",
+)
 
 
 def parse_args():
@@ -186,6 +194,48 @@ def extract_split(backbone, dataloader, split_name, feature_stem, target_key, in
     }
 
 
+def is_cuda_out_of_memory(error):
+    return isinstance(error, torch.OutOfMemoryError) or "CUDA out of memory" in str(error)
+
+
+def extract_split_with_auto_batch(
+    backbone,
+    dataset,
+    split_name,
+    feature_stem,
+    target_key,
+    input_scale_divisor,
+    initial_batch_size,
+):
+    batch_size = initial_batch_size
+
+    while True:
+        dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=False)
+        try:
+            if batch_size != initial_batch_size:
+                print(f"{split_name}: retrying with batch size {batch_size}")
+            return extract_split(
+                backbone,
+                dataloader,
+                split_name,
+                feature_stem,
+                target_key,
+                input_scale_divisor,
+            )
+        except RuntimeError as error:
+            if not is_cuda_out_of_memory(error) or batch_size == 1:
+                raise
+
+            next_batch_size = max(1, batch_size // 2)
+            print(
+                f"{split_name}: CUDA out of memory with batch size {batch_size}; "
+                f"reducing to {next_batch_size} and retrying."
+            )
+            batch_size = next_batch_size
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+
+
 def save_report(feature_stem, backbone_name, report_data):
     REPORTS_DIR.mkdir(exist_ok=True)
     report_path = REPORTS_DIR / f"extract_features_{feature_stem}.json"
@@ -302,14 +352,14 @@ def run_dataset_extraction(args, dataset_name):
             continue
 
         dataset = load_dataset_split(dataset_name, split_name, root=args.data_root, image_size=image_size)
-        dataloader = DataLoader(dataset, batch_size=args.batch_size, shuffle=False)
-        split_reports[split_name] = extract_split(
+        split_reports[split_name] = extract_split_with_auto_batch(
             backbone,
-            dataloader,
+            dataset,
             split_name,
             feature_stem,
             metadata.target_key,
             metadata.input_scale_divisor,
+            args.batch_size,
         )
 
     emissions = tracker.stop() if tracker is not None else None
