@@ -169,3 +169,21 @@ def candidate_score_pretraining_first(existing: list[BackboneMetadata], candidat
         candidate.max_time_seconds,
         candidate.model_name,
     )
+
+def candidate_score_pretraining_only(selected, candidate):
+    """
+    Score considerando apenas diversidade de pretraining_group.
+    Ignora architecture_group e family completamente.
+    """
+    seen_pretraining_groups = {member.pretraining_group for member in selected}
+
+    is_new_pretraining_group = candidate.pretraining_group not in seen_pretraining_groups
+    pretraining_repetition_count = sum(
+        1 for member in selected if member.pretraining_group == candidate.pretraining_group
+    )
+
+    return (
+        0 if is_new_pretraining_group else 1,   # prioriza grupo de pretraining nunca visto
+        pretraining_repetition_count,             # menos repetido = melhor
+        candidate.avg_time_seconds,                # tiebreaker final: mais rápido
+    )

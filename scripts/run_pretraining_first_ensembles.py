@@ -14,9 +14,9 @@ from scripts.train_projected_global_probe_offline import run_for_dataset as trai
 from src.dataset.registry import SUPPORTED_DATASETS
 
 
-DEFAULT_ENSEMBLE_JSON = Path("Paths/vibes_backbone_selection/diverse_ensembles_pretraining_first/diverse_ensembles.json")
+DEFAULT_ENSEMBLE_JSON = Path("Paths/vibes_backbone_selection/diverse_ensembles_pretraining_only/diverse_ensembles.json")
 DEFAULT_DATASETS = ("cifar10", "gtsrb", "flowers102", "eurosat_rgb")
-DEFAULT_OUTPUT_CSV = Path("pretraining_first_ensembles_summary.csv")
+DEFAULT_OUTPUT_CSV = Path("pretraining_only_ensembles_projected_summary.csv")
 REGIMES = (("full", 0), ("10-shot", 10))
 
 
@@ -144,7 +144,7 @@ def main():
     if not ensembles:
         raise SystemExit(f"No ensembles found in {args.ensemble_json}")
 
-    print("Pretraining-first ensembles in queue:")
+    print("Pretraining-only ensembles in queue:")
     for ensemble in ensembles:
         print(f"- {ensemble['ensemble_name']} size={ensemble['size']}")
 
@@ -194,7 +194,7 @@ def main():
                 append_summary_row(args.output_csv, row)
                 completed_keys.add(row_key(row))
 
-    print(f"Pretraining-first summary saved to: {args.output_csv}")
+    print(f"Pretraining-only summary saved to: {args.output_csv}")
 
 
 if __name__ == "__main__":

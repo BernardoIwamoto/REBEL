@@ -42,11 +42,11 @@ def parse_args():
     parser.add_argument("--ensemble-json", default=DEFAULT_ENSEMBLE_JSON)
     parser.add_argument("--ensemble-name", default=None)
     parser.add_argument("--backbones", nargs="*", default=None)
-    parser.add_argument("--proj-dim", type=int, default=256)
+    parser.add_argument("--proj-dim", type=int, default=0)
     parser.add_argument(
         "--fusion-type",
         choices=("projected", "direct"),
-        default="projected",
+        default="direct",
         help="Tipo de fusao offline: projetores por backbone ou concatenacao direta.",
     )
     parser.add_argument("--hidden-dim", type=int, default=512)

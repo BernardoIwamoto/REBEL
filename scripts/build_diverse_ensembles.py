@@ -8,11 +8,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.utils.diverse_ensemble import BackboneMetadata, candidate_score_pretraining_first
+from src.utils.diverse_ensemble import BackboneMetadata, candidate_score_pretraining_first, candidate_score_pretraining_only
 
 
 DEFAULT_INPUT = "Paths/vibes_backbone_selection/lightweight_candidate_pool.csv"
-DEFAULT_OUTPUT_DIR = "Paths/vibes_backbone_selection/diverse_ensembles_pretraining_first"
+DEFAULT_OUTPUT_DIR = "Paths/vibes_backbone_selection/diverse_ensembles_pretraining_only"
 
 
 def parse_args():
@@ -68,7 +68,7 @@ def build_greedy_order(candidates: list[BackboneMetadata], max_size: int):
     while remaining and len(selected) < max_size:
         best_candidate = min(
             remaining,
-            key=lambda candidate: candidate_score_pretraining_first(selected, candidate),
+            key=lambda candidate: candidate_score_pretraining_only(selected, candidate), #candidate_score_pretraining_first(selected, candidate),
         )
         selected.append(best_candidate)
         remaining = [candidate for candidate in remaining if candidate.model_name != best_candidate.model_name]
@@ -162,7 +162,7 @@ def main():
     ensembles = []
     for size in range(4, min(args.max_ensemble_size, len(greedy_order)) + 1):
         members = greedy_order[:size]
-        ensembles.append(summarize_ensemble(f"pretraining_first_ensemble_{size}_backbones", members))
+        ensembles.append(summarize_ensemble(f"pretraining_only_ensemble_{size}_backbones", members))
 
     json_path = output_dir / "diverse_ensembles.json"
     md_path = output_dir / "diverse_ensembles.md"
