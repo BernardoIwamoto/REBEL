@@ -1,7 +1,9 @@
 import argparse
 import csv
+import json
 import sys
 from argparse import Namespace
+from itertools import product
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -16,29 +18,48 @@ from src.utils.feature_paths import build_single_feature_stem
 
 
 DEFAULT_POOL_CSV = Path("Paths/vibes_backbone_selection/lightweight_candidate_pool.csv")
-DEFAULT_OUTPUT_CSV = Path("ablation_diversity_axis_v2_summary.csv")
+DEFAULT_SNAPSHOT_JSON = Path("Paths/vibes_backbone_selection/b_light_snapshot.json")
+DEFAULT_OUTPUT_CSV = Path("ablation_diversity_axis_v3_direct_summary.csv")
 DEFAULT_DATASETS = ("cifar10", "gtsrb", "flowers102", "eurosat_rgb")
 FEATURES_DIR = Path("features")
 K = 9
+CANDIDATE_POOL_SIZE = 80  # NOVO: restricao a B_light, antes ausente neste script
+DEFAULT_SEEDS = (42, 123, 7)  # NOVO: multiplas seeds, antes apenas uma
 REGIMES = (("full", 0), ("10-shot", 10))
+
+FIELDNAMES = ["axis", "dataset", "regime", "seed", "test_acc", "f1_macro", "f1_weighted"]
 
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Run single-axis diversity ablations for K=9 lightweight ensembles."
+        description="Run single-axis diversity ablations for K=9 lightweight ensembles (pool restricted, direct fusion)."
     )
     parser.add_argument("--pool-csv", type=Path, default=DEFAULT_POOL_CSV)
+    parser.add_argument(
+        "--snapshot-json",
+        type=Path,
+        default=DEFAULT_SNAPSHOT_JSON,
+        help=(
+            "JSON com a lista FIXA de B_light (gerado por snapshot_lightweight_pool.py). "
+            "Se existir, e usado em vez de recalcular o top-N do pool-csv."
+        ),
+    )
     parser.add_argument("--output-csv", type=Path, default=DEFAULT_OUTPUT_CSV)
     parser.add_argument("--datasets", nargs="+", choices=SUPPORTED_DATASETS, default=list(DEFAULT_DATASETS))
     parser.add_argument("--k", type=int, default=K)
-    parser.add_argument("--proj-dim", type=int, default=256)
+    parser.add_argument(
+        "--candidate-pool-size",
+        type=int,
+        default=CANDIDATE_POOL_SIZE,
+        help="Tamanho de B_light: quantidade de candidatos mais rapidos considerados antes de aplicar diversidade.",
+    )
+    parser.add_argument("--seeds", type=int, nargs="+", default=list(DEFAULT_SEEDS))
     parser.add_argument("--hidden-dim", type=int, default=512)
     parser.add_argument("--final-hidden-dim", type=int, default=512)
     parser.add_argument("--dropout", type=float, default=0.2)
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--epochs", type=int, default=60)
     parser.add_argument("--lr", type=float, default=1e-3)
-    parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--regimes",
         nargs="+",
@@ -79,6 +100,54 @@ def load_lightweight_pool(pool_csv: Path):
     return rows
 
 
+def restrict_to_lightweight_pool(pool_rows: list[dict], candidate_pool_size: int):
+    """
+    NOVO: restringe o pool aos N mais rapidos (B_light) ANTES de aplicar
+    qualquer criterio de diversidade.
+    """
+    sorted_rows = sorted(
+        pool_rows,
+        key=lambda row: (
+            float(row["avg_family_time_seconds"]),
+            float(row["max_family_time_seconds"]),
+            row["model_name"],
+        ),
+    )
+    return sorted_rows[:candidate_pool_size]
+
+
+def load_lightweight_pool_fixed(args):
+    """
+    Carrega B_light de forma DETERMINISTICA entre execucoes: prefere o
+    snapshot fixo (se existir) sobre recalcular do pool-csv, garantindo
+    que all_axes/arch_only/pretrain_only/family_only sejam comparados
+    contra exatamente o mesmo conjunto de candidatos usado por
+    Greedy-Fast e Random no script de strategy.
+    """
+    if args.snapshot_json.exists():
+        with open(args.snapshot_json, encoding="utf-8") as f:
+            snapshot = json.load(f)
+        print(
+            f"Usando snapshot FIXO de B_light: {args.snapshot_json} "
+            f"({len(snapshot['rows'])} candidatos)."
+        )
+        if int(snapshot["candidate_pool_size"]) != args.candidate_pool_size:
+            raise ValueError(
+                f"Snapshot tem candidate_pool_size={snapshot['candidate_pool_size']}, "
+                f"mas --candidate-pool-size={args.candidate_pool_size} foi solicitado."
+            )
+        return snapshot["rows"]
+
+    print(
+        "AVISO: nenhum snapshot fixo encontrado em "
+        f"{args.snapshot_json}. Recalculando B_light a partir de "
+        f"{args.pool_csv}. Recomenda-se rodar "
+        "scripts/snapshot_lightweight_pool.py primeiro."
+    )
+    pool_rows = load_lightweight_pool(args.pool_csv)
+    return restrict_to_lightweight_pool(pool_rows, args.candidate_pool_size)
+
+
 def row_to_metadata(row: dict):
     return BackboneMetadata(
         model_name=row["model_name"],
@@ -92,18 +161,9 @@ def row_to_metadata(row: dict):
     )
 
 
-def select_all_axes(pool_rows: list[dict], k: int):
-    remaining = [
-        row_to_metadata(row)
-        for row in sorted(
-            pool_rows,
-            key=lambda row: (
-                float(row["avg_family_time_seconds"]),
-                float(row["max_family_time_seconds"]),
-                row["model_name"],
-            ),
-        )
-    ]
+def select_all_axes(pool_rows_restricted: list[dict], k: int):
+    """Recebe o pool JA restrito (B_light), nao o pool completo."""
+    remaining = [row_to_metadata(row) for row in pool_rows_restricted]
     selected: list[BackboneMetadata] = []
 
     while remaining and len(selected) < k:
@@ -114,9 +174,10 @@ def select_all_axes(pool_rows: list[dict], k: int):
     return [item.model_name for item in selected]
 
 
-def select_single_axis(pool_rows: list[dict], k: int, axis: str):
+def select_single_axis(pool_rows_restricted: list[dict], k: int, axis: str):
+    """Recebe o pool JA restrito (B_light), nao o pool completo."""
     rows = sorted(
-        pool_rows,
+        pool_rows_restricted,
         key=lambda row: (
             float(row["avg_family_time_seconds"]),
             float(row["max_family_time_seconds"]),
@@ -155,11 +216,9 @@ def require_pool_size(pool_rows: list[dict], k: int):
 def split_feature_paths(dataset_name: str, backbone_name: str):
     stem = build_single_feature_stem(dataset_name, backbone_name)
     return [
-        FEATURES_DIR / f"features_{stem}_{split}.pt"
-        for split in ("train", "val", "test")
+        FEATURES_DIR / f"features_{stem}_{split}.pt" for split in ("train", "val", "test")
     ] + [
-        FEATURES_DIR / f"labels_{stem}_{split}.pt"
-        for split in ("train", "val", "test")
+        FEATURES_DIR / f"labels_{stem}_{split}.pt" for split in ("train", "val", "test")
     ]
 
 
@@ -197,20 +256,20 @@ def selected_regimes(args):
     return [(name, regime_map[name]) for name in args.regimes]
 
 
-def make_training_args(args, train_samples_per_class: int):
+def make_training_args(args, seed: int, train_samples_per_class: int):
     return Namespace(
         ensemble_json=None,
         ensemble_name=None,
         backbones=None,
-        fusion_type="projected",
-        proj_dim=args.proj_dim,
+        fusion_type="direct",  # CORRIGIDO: era "projected"
+        proj_dim=0,
         hidden_dim=args.hidden_dim,
         final_hidden_dim=args.final_hidden_dim,
         dropout=args.dropout,
         batch_size=args.batch_size,
         epochs=args.epochs,
         lr=args.lr,
-        seed=args.seed,
+        seed=seed,
         use_codecarbon=args.use_codecarbon,
         device=args.device,
         train_samples_per_class=train_samples_per_class,
@@ -220,17 +279,16 @@ def make_training_args(args, train_samples_per_class: int):
 
 def append_ablation_row(output_csv: Path, row: dict):
     output_csv.parent.mkdir(parents=True, exist_ok=True)
-    fieldnames = ["axis", "dataset", "regime", "test_acc", "f1_macro", "f1_weighted"]
     write_header = not output_csv.exists()
     with open(output_csv, "a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer = csv.DictWriter(f, fieldnames=FIELDNAMES)
         if write_header:
             writer.writeheader()
         writer.writerow(row)
 
 
 def row_key(row: dict):
-    return (row["axis"], row["dataset"], row["regime"])
+    return (row["axis"], row["dataset"], row["regime"], str(row["seed"]))
 
 
 def load_existing_rows(output_csv: Path):
@@ -240,26 +298,32 @@ def load_existing_rows(output_csv: Path):
     with open(output_csv, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
-    expected_fields = {"axis", "dataset", "regime", "test_acc", "f1_macro", "f1_weighted"}
-    if rows and expected_fields - set(rows[0]):
-        missing = sorted(expected_fields - set(rows[0]))
-        raise ValueError(f"{output_csv} is missing resume columns: {missing}")
+    if rows:
+        missing = set(FIELDNAMES) - set(rows[0])
+        if missing:
+            raise ValueError(f"{output_csv} is missing resume columns: {sorted(missing)}")
 
     return rows
 
 
 def run(args):
-    pool_rows = load_lightweight_pool(args.pool_csv)
-    require_pool_size(pool_rows, args.k)
+    # CORRECAO CRITICA: usa snapshot fixo se disponivel, garantindo o
+    # MESMO B_light usado por Greedy-Fast/Random no script de strategy.
+    pool_restricted = load_lightweight_pool_fixed(args)
+    require_pool_size(pool_restricted, args.k)
+
+    print(
+        f"Pool restrito a B_light: {len(pool_restricted)} candidatos."
+    )
 
     strategy_specs = [
-        ("all_axes", select_all_axes(pool_rows, args.k)),
-        ("arch_only", select_single_axis(pool_rows, args.k, "architecture_group")),
-        ("pretrain_only", select_single_axis(pool_rows, args.k, "pretraining_group")),
-        ("family_only", select_single_axis(pool_rows, args.k, "family")),
+        ("all_axes", select_all_axes(pool_restricted, args.k)),
+        ("arch_only", select_single_axis(pool_restricted, args.k, "architecture_group")),
+        ("pretrain_only", select_single_axis(pool_restricted, args.k, "pretraining_group")),
+        ("family_only", select_single_axis(pool_restricted, args.k, "family")),
     ]
 
-    print("Diversity-axis ablation selections:")
+    print("\nDiversity-axis ablation selections (B_light-restricted, direct fusion):")
     for axis_name, backbone_names in strategy_specs:
         print(f"- {axis_name}: {', '.join(backbone_names)}")
 
@@ -267,23 +331,28 @@ def run(args):
     completed_keys = {row_key(row) for row in existing_rows}
     if existing_rows:
         print(
-            f"Diversity-axis resume enabled: found {len(completed_keys)} completed rows "
+            f"\nDiversity-axis resume enabled: found {len(completed_keys)} completed rows "
             f"in {args.output_csv}."
         )
 
     ensure_features(args, strategy_specs)
 
     regimes = selected_regimes(args)
+    total_combos = len(strategy_specs) * len(regimes) * len(args.datasets) * len(args.seeds)
+    print(f"\nTotal de combinacoes (axis x regime x dataset x seed): {total_combos}")
+
     for axis_name, backbone_names in strategy_specs:
-        ensemble_name = f"ablation_{axis_name}_k{args.k}"
-        for regime, train_samples_per_class in regimes:
-            training_args = make_training_args(args, train_samples_per_class)
+        ensemble_name = f"ablation_{axis_name}_k{args.k}_v3direct"
+
+        for (regime, train_samples_per_class), seed in product(regimes, args.seeds):
+            training_args = make_training_args(args, seed, train_samples_per_class)
+
             for dataset_name in args.datasets:
-                expected_key = (axis_name, dataset_name, regime)
+                expected_key = (axis_name, dataset_name, regime, str(seed))
                 if expected_key in completed_keys:
                     print(
                         "Skipping completed diversity-axis run: "
-                        f"axis={axis_name}, dataset={dataset_name}, regime={regime}"
+                        f"axis={axis_name}, dataset={dataset_name}, regime={regime}, seed={seed}"
                     )
                     continue
 
@@ -292,6 +361,7 @@ def run(args):
                     "axis": axis_name,
                     "dataset": dataset_name,
                     "regime": regime,
+                    "seed": seed,
                     "test_acc": result["test_acc"],
                     "f1_macro": result["f1_macro"],
                     "f1_weighted": result["f1_weighted"],
@@ -299,7 +369,7 @@ def run(args):
                 append_ablation_row(args.output_csv, row)
                 completed_keys.add(row_key(row))
 
-    print(f"Ablation summary saved to: {args.output_csv}")
+    print(f"\nAblation summary saved to: {args.output_csv}")
 
 
 def main():

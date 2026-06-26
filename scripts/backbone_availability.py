@@ -1,8 +1,5 @@
-from torchgeo.models import ViTBase16_Weights, ViTSmall16_Weights, ViTLarge16_Weights, ViTHuge14_Weights, ViTBase14_DINOv2_Weights, ViTSmall14_DINOv2_Weights
-
-#print(list(ViTBase16_Weights))
-#print(list(ViTSmall16_Weights)) 
-print(list(ViTLarge16_Weights))
-#print(list(ViTHuge14_Weights))
-#print(list(ViTBase14_DINOv2_Weights))
-#print(list(ViTSmall14_DINOv2_Weights))
+import timm
+for name in ["convnext_small.fb_in22k", "deit3_base_patch16_224.fb_in1k", "swin_small_patch4_window7_224.ms_in22k"]:
+    model = timm.create_model(name, pretrained=False)
+    n_params = sum(p.numel() for p in model.parameters())
+    print(f"{name}: {n_params:,} params ({n_params/1e6:.2f}M)")
