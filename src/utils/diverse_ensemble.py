@@ -64,9 +64,12 @@ def infer_pretraining_group(model_name: str) -> str:
         return "datacomp"
     if "webli" in name or "siglip" in name:
         return "webli_siglip"
-    if "in22k" in name and "ft_in1k" in name:
+    # BUGFIX (Tarefa 3C, revisao WACV): "in21k" e "in22k" sao ambas convencoes
+    # de nomenclatura do timm para o mesmo dataset de pretraining (ImageNet-21k/22k),
+    # mas so "in22k" era reconhecido antes -- "in21k" caia no fallback "other".
+    if ("in22k" in name or "in21k" in name) and "ft_in1k" in name:
         return "imagenet22k_ft_in1k"
-    if "in22k" in name:
+    if "in22k" in name or "in21k" in name:
         return "imagenet22k"
     if "in12k" in name:
         return "imagenet12k"
