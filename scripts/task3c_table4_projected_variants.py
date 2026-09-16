@@ -35,7 +35,7 @@ DATASETS = ("cifar10", "gtsrb", "flowers102", "eurosat_rgb")
 TRAIN_SEEDS = (42, 123, 7)
 REGIMES = (("full", 0), ("10-shot", 10))
 PROJ_DIMS = (64, 128, 256, 512)
-OUTPUT_CSV = Path("task3c_table4_projected_multiseed_summary.csv")
+OUTPUT_CSV = Path("task3d_table4_projected_multiseed_ADDITIVE_summary.csv")
 FIELDNAMES = ["fusion_type", "d_p", "dataset", "regime", "train_seed", "test_acc", "f1_macro", "f1_weighted"]
 
 
