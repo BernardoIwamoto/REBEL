@@ -135,6 +135,36 @@ def candidate_score(existing: list[BackboneMetadata], candidate: BackboneMetadat
     )
 
 
+def candidate_score_additive(existing: list[BackboneMetadata], candidate: BackboneMetadata) -> tuple[int, float, float, str]:
+    """
+    Criterio de selecao guloso que trata architecture_group e pretraining_group
+    como igualmente importantes, somando a contagem de repeticao dos dois
+    eixos em um unico escore (em vez da prioridade hierarquica de
+    candidate_score, que sempre resolve empates por arquitetura antes de
+    considerar pretraining -- o que na pratica deixa a arquitetura dominar
+    e o pretraining ficar concentrado em imagenet1k, que e o regime mais
+    comum no pool). Nao usa family (por pedido explicito: maximizar so
+    architecture_group e pretraining_group).
+    """
+    if not existing:
+        return (0, candidate.avg_time_seconds, candidate.max_time_seconds, candidate.model_name)
+
+    architecture_groups = [item.architecture_group for item in existing]
+    pretraining_groups = [item.pretraining_group for item in existing]
+
+    architecture_repeat_count = sum(group == candidate.architecture_group for group in architecture_groups)
+    pretraining_repeat_count = sum(group == candidate.pretraining_group for group in pretraining_groups)
+
+    combined_repeat_count = architecture_repeat_count + pretraining_repeat_count
+
+    return (
+        combined_repeat_count,
+        candidate.avg_time_seconds,
+        candidate.max_time_seconds,
+        candidate.model_name,
+    )
+
+
 def candidate_score_pretraining_first(existing: list[BackboneMetadata], candidate: BackboneMetadata) -> tuple[int, int, int, int, int, int, float, float, str]:
     if not existing:
         return (
