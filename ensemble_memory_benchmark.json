@@ -1,0 +1,30 @@
+[
+  {
+    "ensemble_name": "ensemble_4_backbones",
+    "ensemble_size": 4,
+    "batch_size": 128,
+    "weights_mb": 505.2861328125,
+    "peak_mb": 3361.6103515625
+  },
+  {
+    "ensemble_name": "ensemble_6_backbones",
+    "ensemble_size": 6,
+    "batch_size": 128,
+    "weights_mb": 742.21923828125,
+    "peak_mb": 3599.1318359375
+  },
+  {
+    "ensemble_name": "ensemble_8_backbones",
+    "ensemble_size": 8,
+    "batch_size": 128,
+    "weights_mb": 923.18115234375,
+    "peak_mb": 3780.09375
+  },
+  {
+    "ensemble_name": "ensemble_10_backbones",
+    "ensemble_size": 10,
+    "batch_size": 128,
+    "weights_mb": 1114.85009765625,
+    "peak_mb": 3984.6103515625
+  }
+]
