@@ -7,6 +7,7 @@ from src.dataset.common import DatasetMetadata, ResizeSample
 from src.dataset.rgb_datasets import (
     CIFAR10Dataset,
     EuroSATRGBDataset,
+    FGVCAircraftDataset,
     Flowers102Dataset,
     GTSRBDataset,
 )
@@ -19,6 +20,7 @@ SUPPORTED_DATASETS = (
     "cifar10",
     "flowers102",
     "gtsrb",
+    "fgvc_aircraft",
     "sen12ms",
     "cloud_mask",
 )
@@ -74,6 +76,16 @@ def get_dataset_metadata(dataset_name: str) -> DatasetMetadata:
             target_key="label",
             num_input_channels=3,
             num_classes=43,
+            input_scale_divisor=1.0,
+        )
+
+    if dataset_name == "fgvc_aircraft":
+        return DatasetMetadata(
+            name="fgvc_aircraft",
+            task="classification",
+            target_key="label",
+            num_input_channels=3,
+            num_classes=100,
             input_scale_divisor=1.0,
         )
 
@@ -140,6 +152,13 @@ def load_dataset_split(
     if dataset_name == "gtsrb":
         return GTSRBDataset(
             root=root or "data/gtsrb",
+            split=split,
+            image_size=image_size,
+        )
+
+    if dataset_name == "fgvc_aircraft":
+        return FGVCAircraftDataset(
+            root=root or "data/fgvc_aircraft",
             split=split,
             image_size=image_size,
         )

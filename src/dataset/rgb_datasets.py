@@ -5,7 +5,7 @@ from typing import Callable
 import torch
 from torch.utils.data import Dataset, random_split
 from torchgeo.datasets import EuroSAT
-from torchvision.datasets import CIFAR10, Flowers102, GTSRB
+from torchvision.datasets import CIFAR10, FGVCAircraft, Flowers102, GTSRB
 from torchvision.transforms import functional as TF
 
 
@@ -119,4 +119,34 @@ class GTSRBDataset(Dataset):
     def __getitem__(self, index: int) -> dict[str, torch.Tensor]:
         image, label = self.dataset[index]
         image = _resize_tensor(_to_tensor(image), self.image_size)
+        return {"image": image, "label": torch.tensor(label, dtype=torch.long)}
+
+
+class FGVCAircraftDataset(Dataset):
+    """FGVC-Aircraft (100 variantes). Splits nativos train/val/test. Corta os 20 px
+    inferiores (faixa de copyright/fotografo, que poderia vazar informacao de classe)."""
+
+    BANNER_PX = 20
+
+    def __init__(
+        self,
+        root: str = "data/fgvc_aircraft",
+        split: str = "train",
+        image_size: tuple[int, int] = (224, 224),
+    ):
+        self.dataset = FGVCAircraft(root=root, split=split, annotation_level="variant", download=True)
+        self.image_size = image_size
+
+    def __len__(self) -> int:
+        return len(self.dataset)
+
+    def get_raw(self, index: int):
+        image, label = self.dataset[index]
+        w, h = image.size
+        image = image.crop((0, 0, w, h - self.BANNER_PX))
+        return _to_tensor(image), label
+
+    def __getitem__(self, index: int) -> dict[str, torch.Tensor]:
+        image, label = self.get_raw(index)
+        image = _resize_tensor(image, self.image_size)
         return {"image": image, "label": torch.tensor(label, dtype=torch.long)}
