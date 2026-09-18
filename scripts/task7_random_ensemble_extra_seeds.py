@@ -8,7 +8,8 @@ mesma funcao de amostragem (select_random) e o mesmo pool fixo B_light
 ablation_diversity_strategy_v3_direct_summary.csv, para chegar a 10 sorteios
 aleatorios independentes no total.
 
-Simplificacao documentada (permitida pela Tarefa 7): usa apenas 1 seed de
+Atualizacao: os 5 sorteios novos agora tambem rodam com 3 seeds de treino (42, 123, 7).
+Historico: a 1a versao usava so 1 seed (42) por sorteio, com a seguinte simplificacao: usa apenas 1 seed de
 treino (42) por sorteio, em vez de 3, para controlar custo computacional. Os
 5 sorteios ja existentes (seeds 0-4) usam 3 seeds de treino cada; os 5 novos
 (seeds 5-9) usam 1 seed de treino cada. Essa assimetria fica documentada no
@@ -36,12 +37,12 @@ DATASETS = ("cifar10", "gtsrb", "flowers102", "eurosat_rgb")
 K = 9
 LIGHTWEIGHT_POOL_SIZE = 80
 NEW_SAMPLE_SEEDS = (5, 6, 7, 8, 9)
-TRAIN_SEED = 42
+TRAIN_SEEDS = (42, 123, 7)
 OUTPUT_CSV = Path("task7_random_extra_seeds_summary.csv")
 FIELDNAMES = ["strategy", "dataset", "regime", "sample_seed", "train_seed", "test_acc", "f1_macro", "f1_weighted"]
 
 
-def make_training_args():
+def make_training_args(train_seed):
     return Namespace(
         ensemble_json=None,
         ensemble_name=None,
@@ -54,7 +55,7 @@ def make_training_args():
         batch_size=128,
         epochs=60,
         lr=1e-3,
-        seed=TRAIN_SEED,
+        seed=train_seed,
         use_codecarbon=False,
         device="auto",
         train_samples_per_class=0,  # regime full
@@ -97,24 +98,30 @@ def main():
     strategy_specs_for_extraction = [("Random", seed, backbones) for seed, backbones in strategy_specs]
     ensure_features(args_for_features, DATASETS, strategy_specs_for_extraction)
 
-    training_args = make_training_args()
-    for sample_seed, backbones in strategy_specs:
-        ensemble_name = f"task7_random_extra_k{K}_sampleseed{sample_seed}"
-        for dataset_name in DATASETS:
-            print(f"\n=== sample_seed={sample_seed} dataset={dataset_name} ===")
-            result = run_for_dataset(training_args, dataset_name, backbones, ensemble_name)
-            row = {
-                "strategy": "Random",
-                "dataset": dataset_name,
-                "regime": "full",
-                "sample_seed": sample_seed,
-                "train_seed": TRAIN_SEED,
-                "test_acc": result["test_acc"],
-                "f1_macro": result["f1_macro"],
-                "f1_weighted": result["f1_weighted"],
-            }
-            append_row(row)
-            print(f"test_acc={result['test_acc']:.4f}")
+    done = set()
+    if OUTPUT_CSV.exists():
+        with open(OUTPUT_CSV, newline="", encoding="utf-8") as fh:
+            done = {(r["sample_seed"], r["dataset"], r["train_seed"]) for r in csv.DictReader(fh)}
+    for train_seed in TRAIN_SEEDS:
+        training_args = make_training_args(train_seed)
+        for sample_seed, backbones in strategy_specs:
+            ensemble_name = f"task7_random_extra_k{K}_sampleseed{sample_seed}"
+            for dataset_name in DATASETS:
+                if (str(sample_seed), dataset_name, str(train_seed)) in done:
+                    continue
+                print(f"=== sample_seed={sample_seed} dataset={dataset_name} train_seed={train_seed} ===")
+                result = run_for_dataset(training_args, dataset_name, backbones, ensemble_name)
+                append_row({
+                    "strategy": "Random",
+                    "dataset": dataset_name,
+                    "regime": "full",
+                    "sample_seed": sample_seed,
+                    "train_seed": train_seed,
+                    "test_acc": result["test_acc"],
+                    "f1_macro": result["f1_macro"],
+                    "f1_weighted": result["f1_weighted"],
+                })
+                print(f"test_acc={result['test_acc']:.4f}")
 
     print(f"\nSaved to: {OUTPUT_CSV}")
 
