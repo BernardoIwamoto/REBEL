@@ -1,0 +1,66 @@
+n por condicao: [1000] | corrupcoes: 15 | seeds: ['123', '42', '7']
+
+=== Controle: acuracia limpa (%), cache original vs caminho do pipeline (mesmo subconjunto) ===
+dataset            REBEL_E9-mlp512      resnet152-mlp512      resnet152-linear  convnext_tiny-mlp512  convnext_tiny-linear
+cifar10                       94.9                  91.0                  91.0                  94.0                  94.1   <- clean_pipeline
+                              94.9                  90.9                  91.1                  93.1                  92.5   <- clean_cached
+gtsrb                         76.7                  76.6                  75.5                  84.6                  85.8   <- clean_pipeline
+                              71.9                  76.3                  75.3                  74.6                  76.8   <- clean_cached
+flowers102                    97.6                  79.7                  81.2                  99.3                  99.1   <- clean_pipeline
+                              97.4                  79.6                  81.2                  99.2                  99.1   <- clean_cached
+eurosat_rgb                   96.4                  86.0                  82.8                  97.0                  96.8   <- clean_pipeline
+                              94.1                  84.9                  81.2                  86.8                  84.2   <- clean_cached
+
+=== Severidade 3: acuracia media sobre as 15 corrupcoes (%) e queda vs clean_pipeline (pp) ===
+dataset            REBEL_E9-mlp512      resnet152-mlp512      resnet152-linear  convnext_tiny-mlp512  convnext_tiny-linear
+cifar10                       66.4                  57.4                  58.2                  68.9                  70.2
+              queda 28.5 (ret 70%)  queda 33.6 (ret 63%)  queda 32.8 (ret 64%)  queda 25.1 (ret 73%)  queda 24.0 (ret 75%)
+gtsrb                         48.4                  46.3                  47.0                  53.8                  53.8
+              queda 28.3 (ret 63%)  queda 30.3 (ret 60%)  queda 28.5 (ret 62%)  queda 30.8 (ret 64%)  queda 31.9 (ret 63%)
+flowers102                    66.5                  35.1                  36.4                  87.1                  87.7
+              queda 31.1 (ret 68%)  queda 44.6 (ret 44%)  queda 44.8 (ret 45%)  queda 12.2 (ret 88%)  queda 11.5 (ret 88%)
+eurosat_rgb                   52.3                  42.5                  44.5                  50.2                  51.4
+              queda 44.2 (ret 54%)  queda 43.5 (ret 49%)  queda 38.3 (ret 54%)  queda 46.8 (ret 52%)  queda 45.4 (ret 53%)
+MEDIA 4 ds              queda 33.0            queda 38.0            queda 36.1            queda 28.7            queda 28.2
+
+--- Severidade 3: em quantas das 15 corrupcoes a queda do REBEL e MENOR que a do comparador (por dataset) ---
+  REBEL vs resnet152-mlp512           cifar10=14/15  gtsrb=11/15  flowers102=12/15  eurosat_rgb=7/15
+  REBEL vs resnet152-linear           cifar10=13/15  gtsrb=8/15  flowers102=12/15  eurosat_rgb=7/15
+  REBEL vs convnext_tiny-mlp512       cifar10=6/15  gtsrb=9/15  flowers102=1/15  eurosat_rgb=9/15
+  REBEL vs convnext_tiny-linear       cifar10=5/15  gtsrb=10/15  flowers102=1/15  eurosat_rgb=7/15
+
+=== Severidade 5: acuracia media sobre as 15 corrupcoes (%) e queda vs clean_pipeline (pp) ===
+dataset            REBEL_E9-mlp512      resnet152-mlp512      resnet152-linear  convnext_tiny-mlp512  convnext_tiny-linear
+cifar10                       44.2                  41.7                  42.6                  53.4                  54.9
+              queda 50.7 (ret 47%)  queda 49.2 (ret 46%)  queda 48.4 (ret 47%)  queda 40.6 (ret 57%)  queda 39.2 (ret 58%)
+gtsrb                         34.5                  35.5                  36.7                  43.8                  43.7
+              queda 42.2 (ret 45%)  queda 41.1 (ret 46%)  queda 38.8 (ret 49%)  queda 40.8 (ret 52%)  queda 42.1 (ret 51%)
+flowers102                    38.4                  19.5                  19.7                  72.8                  73.3
+              queda 59.2 (ret 39%)  queda 60.3 (ret 24%)  queda 61.5 (ret 24%)  queda 26.5 (ret 73%)  queda 25.8 (ret 74%)
+eurosat_rgb                   37.9                  31.8                  32.1                  36.6                  36.8
+              queda 58.5 (ret 39%)  queda 54.2 (ret 37%)  queda 50.8 (ret 39%)  queda 60.4 (ret 38%)  queda 60.0 (ret 38%)
+MEDIA 4 ds              queda 52.6            queda 51.2            queda 49.9            queda 42.1            queda 41.8
+
+--- Severidade 5: em quantas das 15 corrupcoes a queda do REBEL e MENOR que a do comparador (por dataset) ---
+  REBEL vs resnet152-mlp512           cifar10=6/15  gtsrb=10/15  flowers102=5/15  eurosat_rgb=6/15
+  REBEL vs resnet152-linear           cifar10=5/15  gtsrb=6/15  flowers102=6/15  eurosat_rgb=4/15
+  REBEL vs convnext_tiny-mlp512       cifar10=6/15  gtsrb=8/15  flowers102=1/15  eurosat_rgb=6/15
+  REBEL vs convnext_tiny-linear       cifar10=6/15  gtsrb=9/15  flowers102=1/15  eurosat_rgb=6/15
+
+=== CIFAR-10, severidade 3: acuracia por corrupcao (%) ===
+corrupcao                  REBEL_E9-mlp512      resnet152-mlp512      resnet152-linear  convnext_tiny-mlp512  convnext_tiny-linear
+brightness                            91.0                  87.9                  88.1                  85.2                  86.2
+contrast                              69.4                  48.0                  51.0                  90.6                  90.7
+defocus_blur                          89.9                  82.3                  83.1                  88.1                  88.2
+elastic_transform                     41.0                  36.0                  34.4                  33.7                  34.8
+fog                                   35.8                  23.4                  23.9                  43.5                  44.5
+frost                                 35.6                  26.1                  29.2                  45.8                  51.8
+gaussian_noise                        60.5                  54.3                  53.3                  78.3                  79.0
+glass_blur                            70.1                  62.5                  63.1                  71.7                  72.9
+impulse_noise                         58.0                  45.4                  46.6                  71.0                  74.1
+jpeg_compression                      84.3                  76.2                  79.1                  81.5                  83.7
+motion_blur                           89.3                  82.3                  82.6                  88.5                  88.6
+pixelate                              87.2                  76.5                  76.6                  43.0                  43.6
+shot_noise                            51.4                  47.4                  47.5                  76.9                  77.6
+snow                                  44.4                  33.0                  35.0                  50.3                  50.1
+zoom_blur                             88.7                  79.1                  80.2                  85.6                  86.9
