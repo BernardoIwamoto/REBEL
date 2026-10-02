@@ -1,0 +1,7 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+GPU: NVIDIA GeForce RTX 4060
+ensemble_4_backbones: pesos=505.3 MB  pico=3361.6 MB
+ensemble_6_backbones: pesos=742.2 MB  pico=3599.1 MB
+ensemble_8_backbones: pesos=923.2 MB  pico=3780.1 MB
+ensemble_10_backbones: pesos=1114.9 MB  pico=3984.6 MB
+Saved to: ensemble_memory_benchmark.json

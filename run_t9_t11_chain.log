@@ -1,0 +1,1029 @@
+=== [1/2] Tarefa 9: LogME baseline ===
+C:\Portfólio\VIBES_CROMA_EuroSat\scripts\train_projected_global_probe_offline.py:119: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(path)
+C:\Portfólio\VIBES_CROMA_EuroSat\scripts\train_projected_global_probe_offline.py:507: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  torch.load(
+C:\Portfólio\VIBES_CROMA_EuroSat\scripts\train_projected_global_probe_offline.py:119: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(path)
+[cifar10] pontuando 62/80 backbones com LogME...
+[cifar10] top-9 LogME: ['cait_s36_384.fb_dist_in1k', 'vit_small_r26_s32_384.augreg_in21k_ft_in1k', 'cait_s24_384.fb_dist_in1k', 'flexivit_small.300ep_in1k', 'gmlp_s16_224.ra3_in1k', 'vit_small_patch32_224.augreg_in21k_ft_in1k', 'deit_small_distilled_patch16_224.fb_in1k', 'xcit_small_24_p16_224.fb_in1k', 'xcit_small_12_p16_224.fb_in1k']
+Sanity train: samples=45000, classes=10, feature_shapes=[(45000, 384), (45000, 384), (45000, 384), (45000, 384), (45000, 256), (45000, 384), (45000, 384), (45000, 384), (45000, 384)]
+Sanity val: samples=5000, classes=10, feature_shapes=[(5000, 384), (5000, 384), (5000, 384), (5000, 384), (5000, 256), (5000, 384), (5000, 384), (5000, 384), (5000, 384)]
+Sanity test: samples=10000, classes=10, feature_shapes=[(10000, 384), (10000, 384), (10000, 384), (10000, 384), (10000, 256), (10000, 384), (10000, 384), (10000, 384), (10000, 384)]
+Dataset: cifar10
+Ensemble: task9_logme_top9
+Run name: cifar10_task9_logme_top9_direct_offline
+Backbones: cait_s36_384.fb_dist_in1k, vit_small_r26_s32_384.augreg_in21k_ft_in1k, cait_s24_384.fb_dist_in1k, flexivit_small.300ep_in1k, gmlp_s16_224.ra3_in1k, vit_small_patch32_224.augreg_in21k_ft_in1k, deit_small_distilled_patch16_224.fb_in1k, xcit_small_24_p16_224.fb_in1k, xcit_small_12_p16_224.fb_in1k
+Feature dims: [384, 384, 384, 384, 256, 384, 384, 384, 384]
+Fusion type: direct
+Projected dim per backbone: 0
+Final concat dim: 3328
+Num classes: 10
+Train samples per class: all
+Train samples used: 45000
+Total params: 1709578
+Trainable params: 1709578
+Epoch 1 | Train Loss: 0.1749 | Val Loss: 0.1329 | Val Acc: 0.9556
+Epoch 2 | Train Loss: 0.0961 | Val Loss: 0.1249 | Val Acc: 0.9596
+Epoch 3 | Train Loss: 0.0726 | Val Loss: 0.1270 | Val Acc: 0.9624
+Epoch 4 | Train Loss: 0.0553 | Val Loss: 0.1251 | Val Acc: 0.9642
+Epoch 5 | Train Loss: 0.0448 | Val Loss: 0.1430 | Val Acc: 0.9584
+Epoch 6 | Train Loss: 0.0390 | Val Loss: 0.1352 | Val Acc: 0.9606
+Epoch 7 | Train Loss: 0.0332 | Val Loss: 0.1575 | Val Acc: 0.9586
+Epoch 8 | Train Loss: 0.0307 | Val Loss: 0.1443 | Val Acc: 0.9674
+Epoch 9 | Train Loss: 0.0326 | Val Loss: 0.1650 | Val Acc: 0.9616
+Epoch 10 | Train Loss: 0.0277 | Val Loss: 0.1634 | Val Acc: 0.9628
+Epoch 11 | Train Loss: 0.0248 | Val Loss: 0.1626 | Val Acc: 0.9638
+Epoch 12 | Train Loss: 0.0245 | Val Loss: 0.1788 | Val Acc: 0.9662
+Epoch 13 | Train Loss: 0.0196 | Val Loss: 0.1983 | Val Acc: 0.9632
+Epoch 14 | Train Loss: 0.0203 | Val Loss: 0.1999 | Val Acc: 0.9652
+Epoch 15 | Train Loss: 0.0202 | Val Loss: 0.2465 | Val Acc: 0.9608
+Epoch 16 | Train Loss: 0.0216 | Val Loss: 0.2116 | Val Acc: 0.9644
+Epoch 17 | Train Loss: 0.0252 | Val Loss: 0.2201 | Val Acc: 0.9656
+Epoch 18 | Train Loss: 0.0182 | Val Loss: 0.2408 | Val Acc: 0.9634
+Epoch 19 | Train Loss: 0.0177 | Val Loss: 0.2615 | Val Acc: 0.9618
+Epoch 20 | Train Loss: 0.0209 | Val Loss: 0.2668 | Val Acc: 0.9642
+Epoch 21 | Train Loss: 0.0160 | Val Loss: 0.2333 | Val Acc: 0.9652
+Epoch 22 | Train Loss: 0.0140 | Val Loss: 0.2717 | Val Acc: 0.9642
+Epoch 23 | Train Loss: 0.0234 | Val Loss: 0.2864 | Val Acc: 0.9672
+Epoch 24 | Train Loss: 0.0250 | Val Loss: 0.3154 | Val Acc: 0.9662
+Epoch 25 | Train Loss: 0.0207 | Val Loss: 0.2625 | Val Acc: 0.9676
+Epoch 26 | Train Loss: 0.0133 | Val Loss: 0.3072 | Val Acc: 0.9648
+Epoch 27 | Train Loss: 0.0155 | Val Loss: 0.3497 | Val Acc: 0.9606
+Epoch 28 | Train Loss: 0.0127 | Val Loss: 0.3224 | Val Acc: 0.9638
+Epoch 29 | Train Loss: 0.0140 | Val Loss: 0.2877 | Val Acc: 0.9664
+Epoch 30 | Train Loss: 0.0113 | Val Loss: 0.2918 | Val Acc: 0.9656
+Epoch 31 | Train Loss: 0.0143 | Val Loss: 0.3374 | Val Acc: 0.9646
+Epoch 32 | Train Loss: 0.0155 | Val Loss: 0.3512 | Val Acc: 0.9642
+Epoch 33 | Train Loss: 0.0165 | Val Loss: 0.4150 | Val Acc: 0.9616
+Epoch 34 | Train Loss: 0.0186 | Val Loss: 0.3696 | Val Acc: 0.9626
+Epoch 35 | Train Loss: 0.0132 | Val Loss: 0.3630 | Val Acc: 0.9634
+Epoch 36 | Train Loss: 0.0156 | Val Loss: 0.3934 | Val Acc: 0.9656
+Epoch 37 | Train Loss: 0.0174 | Val Loss: 0.3716 | Val Acc: 0.9682
+Epoch 38 | Train Loss: 0.0121 | Val Loss: 0.3681 | Val Acc: 0.9660
+Epoch 39 | Train Loss: 0.0174 | Val Loss: 0.3783 | Val Acc: 0.9644
+Epoch 40 | Train Loss: 0.0098 | Val Loss: 0.3761 | Val Acc: 0.9626
+Epoch 41 | Train Loss: 0.0182 | Val Loss: 0.4041 | Val Acc: 0.9626
+Epoch 42 | Train Loss: 0.0122 | Val Loss: 0.3515 | Val Acc: 0.9652
+Epoch 43 | Train Loss: 0.0131 | Val Loss: 0.4306 | Val Acc: 0.9664
+Epoch 44 | Train Loss: 0.0176 | Val Loss: 0.4497 | Val Acc: 0.9634
+Epoch 45 | Train Loss: 0.0140 | Val Loss: 0.4488 | Val Acc: 0.9638
+Epoch 46 | Train Loss: 0.0125 | Val Loss: 0.4460 | Val Acc: 0.9644
+Epoch 47 | Train Loss: 0.0153 | Val Loss: 0.4879 | Val Acc: 0.9634
+Epoch 48 | Train Loss: 0.0122 | Val Loss: 0.4885 | Val Acc: 0.9644
+Epoch 49 | Train Loss: 0.0179 | Val Loss: 0.5120 | Val Acc: 0.9638
+Epoch 50 | Train Loss: 0.0141 | Val Loss: 0.4370 | Val Acc: 0.9660
+Epoch 51 | Train Loss: 0.0153 | Val Loss: 0.5905 | Val Acc: 0.9628
+Epoch 52 | Train Loss: 0.0150 | Val Loss: 0.4796 | Val Acc: 0.9656
+Epoch 53 | Train Loss: 0.0120 | Val Loss: 0.5145 | Val Acc: 0.9652
+Epoch 54 | Train Loss: 0.0152 | Val Loss: 0.5576 | Val Acc: 0.9648
+Epoch 55 | Train Loss: 0.0143 | Val Loss: 0.5167 | Val Acc: 0.9628
+Epoch 56 | Train Loss: 0.0119 | Val Loss: 0.5666 | Val Acc: 0.9642
+Epoch 57 | Train Loss: 0.0099 | Val Loss: 0.4944 | Val Acc: 0.9666
+Epoch 58 | Train Loss: 0.0136 | Val Loss: 0.5405 | Val Acc: 0.9650
+Epoch 59 | Train Loss: 0.0184 | Val Loss: 0.6023 | Val Acc: 0.9632
+Epoch 60 | Train Loss: 0.0163 | Val Loss: 0.5743 | Val Acc: 0.9664
+
+Best Validation Accuracy: 0.9682
+Test Accuracy:            0.9680
+Report saved to:          Paths/report_projected_global_probe_offline_cifar10_task9_logme_top9_direct_offline.txt
+JSON report saved to:     Paths/report_projected_global_probe_offline_cifar10_task9_logme_top9_direct_offline.json
+[cifar10] seed=42 test_acc=0.9680
+Sanity train: samples=45000, classes=10, feature_shapes=[(45000, 384), (45000, 384), (45000, 384), (45000, 384), (45000, 256), (45000, 384), (45000, 384), (45000, 384), (45000, 384)]
+Sanity val: samples=5000, classes=10, feature_shapes=[(5000, 384), (5000, 384), (5000, 384), (5000, 384), (5000, 256), (5000, 384), (5000, 384), (5000, 384), (5000, 384)]
+Sanity test: samples=10000, classes=10, feature_shapes=[(10000, 384), (10000, 384), (10000, 384), (10000, 384), (10000, 256), (10000, 384), (10000, 384), (10000, 384), (10000, 384)]
+Dataset: cifar10
+Ensemble: task9_logme_top9
+Run name: cifar10_task9_logme_top9_direct_offline
+Backbones: cait_s36_384.fb_dist_in1k, vit_small_r26_s32_384.augreg_in21k_ft_in1k, cait_s24_384.fb_dist_in1k, flexivit_small.300ep_in1k, gmlp_s16_224.ra3_in1k, vit_small_patch32_224.augreg_in21k_ft_in1k, deit_small_distilled_patch16_224.fb_in1k, xcit_small_24_p16_224.fb_in1k, xcit_small_12_p16_224.fb_in1k
+Feature dims: [384, 384, 384, 384, 256, 384, 384, 384, 384]
+Fusion type: direct
+Projected dim per backbone: 0
+Final concat dim: 3328
+Num classes: 10
+Train samples per class: all
+Train samples used: 45000
+Total params: 1709578
+Trainable params: 1709578
+Epoch 1 | Train Loss: 0.1742 | Val Loss: 0.1303 | Val Acc: 0.9556
+Epoch 2 | Train Loss: 0.0955 | Val Loss: 0.1209 | Val Acc: 0.9598
+Epoch 3 | Train Loss: 0.0723 | Val Loss: 0.1236 | Val Acc: 0.9606
+Epoch 4 | Train Loss: 0.0551 | Val Loss: 0.1256 | Val Acc: 0.9610
+Epoch 5 | Train Loss: 0.0471 | Val Loss: 0.1182 | Val Acc: 0.9674
+Epoch 6 | Train Loss: 0.0353 | Val Loss: 0.1426 | Val Acc: 0.9626
+Epoch 7 | Train Loss: 0.0346 | Val Loss: 0.1453 | Val Acc: 0.9616
+Epoch 8 | Train Loss: 0.0302 | Val Loss: 0.1823 | Val Acc: 0.9588
+Epoch 9 | Train Loss: 0.0273 | Val Loss: 0.1638 | Val Acc: 0.9670
+Epoch 10 | Train Loss: 0.0272 | Val Loss: 0.1667 | Val Acc: 0.9634
+Epoch 11 | Train Loss: 0.0231 | Val Loss: 0.1922 | Val Acc: 0.9620
+Epoch 12 | Train Loss: 0.0251 | Val Loss: 0.1886 | Val Acc: 0.9652
+Epoch 13 | Train Loss: 0.0222 | Val Loss: 0.2163 | Val Acc: 0.9636
+Epoch 14 | Train Loss: 0.0249 | Val Loss: 0.2510 | Val Acc: 0.9608
+Epoch 15 | Train Loss: 0.0219 | Val Loss: 0.2026 | Val Acc: 0.9632
+Epoch 16 | Train Loss: 0.0176 | Val Loss: 0.2229 | Val Acc: 0.9636
+Epoch 17 | Train Loss: 0.0206 | Val Loss: 0.2215 | Val Acc: 0.9628
+Epoch 18 | Train Loss: 0.0193 | Val Loss: 0.2265 | Val Acc: 0.9642
+Epoch 19 | Train Loss: 0.0150 | Val Loss: 0.2740 | Val Acc: 0.9626
+Epoch 20 | Train Loss: 0.0191 | Val Loss: 0.2618 | Val Acc: 0.9624
+Epoch 21 | Train Loss: 0.0206 | Val Loss: 0.2689 | Val Acc: 0.9628
+Epoch 22 | Train Loss: 0.0199 | Val Loss: 0.2932 | Val Acc: 0.9630
+Epoch 23 | Train Loss: 0.0175 | Val Loss: 0.3223 | Val Acc: 0.9648
+Epoch 24 | Train Loss: 0.0191 | Val Loss: 0.2695 | Val Acc: 0.9664
+Epoch 25 | Train Loss: 0.0128 | Val Loss: 0.3205 | Val Acc: 0.9642
+Epoch 26 | Train Loss: 0.0215 | Val Loss: 0.3318 | Val Acc: 0.9642
+Epoch 27 | Train Loss: 0.0158 | Val Loss: 0.2969 | Val Acc: 0.9658
+Epoch 28 | Train Loss: 0.0167 | Val Loss: 0.3498 | Val Acc: 0.9606
+Epoch 29 | Train Loss: 0.0204 | Val Loss: 0.3209 | Val Acc: 0.9632
+Epoch 30 | Train Loss: 0.0155 | Val Loss: 0.3555 | Val Acc: 0.9604
+Epoch 31 | Train Loss: 0.0184 | Val Loss: 0.3264 | Val Acc: 0.9640
+Epoch 32 | Train Loss: 0.0114 | Val Loss: 0.3426 | Val Acc: 0.9648
+Epoch 33 | Train Loss: 0.0121 | Val Loss: 0.4049 | Val Acc: 0.9600
+Epoch 34 | Train Loss: 0.0154 | Val Loss: 0.3961 | Val Acc: 0.9620
+Epoch 35 | Train Loss: 0.0138 | Val Loss: 0.3937 | Val Acc: 0.9646
+Epoch 36 | Train Loss: 0.0173 | Val Loss: 0.3382 | Val Acc: 0.9662
+Epoch 37 | Train Loss: 0.0182 | Val Loss: 0.3953 | Val Acc: 0.9664
+Epoch 38 | Train Loss: 0.0118 | Val Loss: 0.3659 | Val Acc: 0.9616
+Epoch 39 | Train Loss: 0.0145 | Val Loss: 0.3927 | Val Acc: 0.9644
+Epoch 40 | Train Loss: 0.0155 | Val Loss: 0.3758 | Val Acc: 0.9644
+Epoch 41 | Train Loss: 0.0163 | Val Loss: 0.4076 | Val Acc: 0.9638
+Epoch 42 | Train Loss: 0.0181 | Val Loss: 0.4681 | Val Acc: 0.9638
+Epoch 43 | Train Loss: 0.0210 | Val Loss: 0.5090 | Val Acc: 0.9618
+Epoch 44 | Train Loss: 0.0157 | Val Loss: 0.4299 | Val Acc: 0.9650
+Epoch 45 | Train Loss: 0.0106 | Val Loss: 0.4177 | Val Acc: 0.9636
+Epoch 46 | Train Loss: 0.0117 | Val Loss: 0.4367 | Val Acc: 0.9642
+Epoch 47 | Train Loss: 0.0144 | Val Loss: 0.4962 | Val Acc: 0.9650
+Epoch 48 | Train Loss: 0.0159 | Val Loss: 0.4625 | Val Acc: 0.9656
+Epoch 49 | Train Loss: 0.0129 | Val Loss: 0.6230 | Val Acc: 0.9606
+Epoch 50 | Train Loss: 0.0172 | Val Loss: 0.4678 | Val Acc: 0.9670
+Epoch 51 | Train Loss: 0.0175 | Val Loss: 0.4703 | Val Acc: 0.9638
+Epoch 52 | Train Loss: 0.0113 | Val Loss: 0.5174 | Val Acc: 0.9638
+Epoch 53 | Train Loss: 0.0122 | Val Loss: 0.5495 | Val Acc: 0.9652
+Epoch 54 | Train Loss: 0.0113 | Val Loss: 0.5833 | Val Acc: 0.9618
+Epoch 55 | Train Loss: 0.0121 | Val Loss: 0.5588 | Val Acc: 0.9624
+Epoch 56 | Train Loss: 0.0116 | Val Loss: 0.4886 | Val Acc: 0.9636
+Epoch 57 | Train Loss: 0.0099 | Val Loss: 0.5963 | Val Acc: 0.9634
+Epoch 58 | Train Loss: 0.0160 | Val Loss: 0.5693 | Val Acc: 0.9652
+Epoch 59 | Train Loss: 0.0227 | Val Loss: 0.6899 | Val Acc: 0.9624
+Epoch 60 | Train Loss: 0.0199 | Val Loss: 0.5234 | Val Acc: 0.9662
+
+Best Validation Accuracy: 0.9674
+Test Accuracy:            0.9680
+Report saved to:          Paths/report_projected_global_probe_offline_cifar10_task9_logme_top9_direct_offline.txt
+JSON report saved to:     Paths/report_projected_global_probe_offline_cifar10_task9_logme_top9_direct_offline.json
+[cifar10] seed=123 test_acc=0.9680
+Sanity train: samples=45000, classes=10, feature_shapes=[(45000, 384), (45000, 384), (45000, 384), (45000, 384), (45000, 256), (45000, 384), (45000, 384), (45000, 384), (45000, 384)]
+Sanity val: samples=5000, classes=10, feature_shapes=[(5000, 384), (5000, 384), (5000, 384), (5000, 384), (5000, 256), (5000, 384), (5000, 384), (5000, 384), (5000, 384)]
+Sanity test: samples=10000, classes=10, feature_shapes=[(10000, 384), (10000, 384), (10000, 384), (10000, 384), (10000, 256), (10000, 384), (10000, 384), (10000, 384), (10000, 384)]
+Dataset: cifar10
+Ensemble: task9_logme_top9
+Run name: cifar10_task9_logme_top9_direct_offline
+Backbones: cait_s36_384.fb_dist_in1k, vit_small_r26_s32_384.augreg_in21k_ft_in1k, cait_s24_384.fb_dist_in1k, flexivit_small.300ep_in1k, gmlp_s16_224.ra3_in1k, vit_small_patch32_224.augreg_in21k_ft_in1k, deit_small_distilled_patch16_224.fb_in1k, xcit_small_24_p16_224.fb_in1k, xcit_small_12_p16_224.fb_in1k
+Feature dims: [384, 384, 384, 384, 256, 384, 384, 384, 384]
+Fusion type: direct
+Projected dim per backbone: 0
+Final concat dim: 3328
+Num classes: 10
+Train samples per class: all
+Train samples used: 45000
+Total params: 1709578
+Trainable params: 1709578
+Epoch 1 | Train Loss: 0.1709 | Val Loss: 0.1265 | Val Acc: 0.9550
+Epoch 2 | Train Loss: 0.0980 | Val Loss: 0.1259 | Val Acc: 0.9554
+Epoch 3 | Train Loss: 0.0779 | Val Loss: 0.1204 | Val Acc: 0.9632
+Epoch 4 | Train Loss: 0.0579 | Val Loss: 0.1086 | Val Acc: 0.9628
+Epoch 5 | Train Loss: 0.0453 | Val Loss: 0.1323 | Val Acc: 0.9602
+Epoch 6 | Train Loss: 0.0353 | Val Loss: 0.1473 | Val Acc: 0.9644
+Epoch 7 | Train Loss: 0.0308 | Val Loss: 0.1469 | Val Acc: 0.9654
+Epoch 8 | Train Loss: 0.0289 | Val Loss: 0.1631 | Val Acc: 0.9656
+Epoch 9 | Train Loss: 0.0307 | Val Loss: 0.1697 | Val Acc: 0.9650
+Epoch 10 | Train Loss: 0.0308 | Val Loss: 0.1700 | Val Acc: 0.9608
+Epoch 11 | Train Loss: 0.0246 | Val Loss: 0.1692 | Val Acc: 0.9646
+Epoch 12 | Train Loss: 0.0249 | Val Loss: 0.1765 | Val Acc: 0.9612
+Epoch 13 | Train Loss: 0.0198 | Val Loss: 0.1956 | Val Acc: 0.9604
+Epoch 14 | Train Loss: 0.0181 | Val Loss: 0.1956 | Val Acc: 0.9648
+Epoch 15 | Train Loss: 0.0195 | Val Loss: 0.2027 | Val Acc: 0.9638
+Epoch 16 | Train Loss: 0.0195 | Val Loss: 0.2279 | Val Acc: 0.9624
+Epoch 17 | Train Loss: 0.0157 | Val Loss: 0.2730 | Val Acc: 0.9614
+Epoch 18 | Train Loss: 0.0282 | Val Loss: 0.2342 | Val Acc: 0.9624
+Epoch 19 | Train Loss: 0.0223 | Val Loss: 0.2557 | Val Acc: 0.9602
+Epoch 20 | Train Loss: 0.0175 | Val Loss: 0.2502 | Val Acc: 0.9612
+Epoch 21 | Train Loss: 0.0138 | Val Loss: 0.3010 | Val Acc: 0.9620
+Epoch 22 | Train Loss: 0.0181 | Val Loss: 0.2692 | Val Acc: 0.9620
+Epoch 23 | Train Loss: 0.0180 | Val Loss: 0.3434 | Val Acc: 0.9616
+Epoch 24 | Train Loss: 0.0168 | Val Loss: 0.3062 | Val Acc: 0.9636
+Epoch 25 | Train Loss: 0.0209 | Val Loss: 0.2817 | Val Acc: 0.9658
+Epoch 26 | Train Loss: 0.0167 | Val Loss: 0.3200 | Val Acc: 0.9654
+Epoch 27 | Train Loss: 0.0198 | Val Loss: 0.3003 | Val Acc: 0.9646
+Epoch 28 | Train Loss: 0.0133 | Val Loss: 0.3446 | Val Acc: 0.9658
+Epoch 29 | Train Loss: 0.0150 | Val Loss: 0.3034 | Val Acc: 0.9648
+Epoch 30 | Train Loss: 0.0181 | Val Loss: 0.3499 | Val Acc: 0.9628
+Epoch 31 | Train Loss: 0.0160 | Val Loss: 0.3362 | Val Acc: 0.9652
+Epoch 32 | Train Loss: 0.0141 | Val Loss: 0.3626 | Val Acc: 0.9594
+Epoch 33 | Train Loss: 0.0150 | Val Loss: 0.3619 | Val Acc: 0.9604
+Epoch 34 | Train Loss: 0.0123 | Val Loss: 0.3276 | Val Acc: 0.9652
+Epoch 35 | Train Loss: 0.0109 | Val Loss: 0.3640 | Val Acc: 0.9638
+Epoch 36 | Train Loss: 0.0156 | Val Loss: 0.3945 | Val Acc: 0.9640
+Epoch 37 | Train Loss: 0.0187 | Val Loss: 0.4255 | Val Acc: 0.9622
+Epoch 38 | Train Loss: 0.0152 | Val Loss: 0.4506 | Val Acc: 0.9618
+Epoch 39 | Train Loss: 0.0235 | Val Loss: 0.4035 | Val Acc: 0.9664
+Epoch 40 | Train Loss: 0.0162 | Val Loss: 0.3401 | Val Acc: 0.9680
+Epoch 41 | Train Loss: 0.0114 | Val Loss: 0.3919 | Val Acc: 0.9660
+Epoch 42 | Train Loss: 0.0156 | Val Loss: 0.3679 | Val Acc: 0.9670
+Epoch 43 | Train Loss: 0.0097 | Val Loss: 0.3705 | Val Acc: 0.9664
+Epoch 44 | Train Loss: 0.0137 | Val Loss: 0.4604 | Val Acc: 0.9664
+Epoch 45 | Train Loss: 0.0197 | Val Loss: 0.4681 | Val Acc: 0.9644
+Epoch 46 | Train Loss: 0.0159 | Val Loss: 0.4999 | Val Acc: 0.9612
+Epoch 47 | Train Loss: 0.0163 | Val Loss: 0.4738 | Val Acc: 0.9630
+Epoch 48 | Train Loss: 0.0127 | Val Loss: 0.4189 | Val Acc: 0.9662
+Epoch 49 | Train Loss: 0.0165 | Val Loss: 0.5256 | Val Acc: 0.9618
+Epoch 50 | Train Loss: 0.0120 | Val Loss: 0.4567 | Val Acc: 0.9644
+Epoch 51 | Train Loss: 0.0078 | Val Loss: 0.4562 | Val Acc: 0.9664
+Epoch 52 | Train Loss: 0.0165 | Val Loss: 0.5393 | Val Acc: 0.9658
+Epoch 53 | Train Loss: 0.0218 | Val Loss: 0.5243 | Val Acc: 0.9650
+Epoch 54 | Train Loss: 0.0149 | Val Loss: 0.4558 | Val Acc: 0.9684
+Epoch 55 | Train Loss: 0.0136 | Val Loss: 0.5136 | Val Acc: 0.9640
+Epoch 56 | Train Loss: 0.0113 | Val Loss: 0.4716 | Val Acc: 0.9632
+Epoch 57 | Train Loss: 0.0116 | Val Loss: 0.5101 | Val Acc: 0.9646
+Epoch 58 | Train Loss: 0.0153 | Val Loss: 0.5686 | Val Acc: 0.9632
+Epoch 59 | Train Loss: 0.0115 | Val Loss: 0.5196 | Val Acc: 0.9640
+Epoch 60 | Train Loss: 0.0138 | Val Loss: 0.6087 | Val Acc: 0.9636
+
+Best Validation Accuracy: 0.9684
+Test Accuracy:            0.9673
+Report saved to:          Paths/report_projected_global_probe_offline_cifar10_task9_logme_top9_direct_offline.txt
+JSON report saved to:     Paths/report_projected_global_probe_offline_cifar10_task9_logme_top9_direct_offline.json
+[cifar10] seed=7 test_acc=0.9673
+[gtsrb] pontuando 62/80 backbones com LogME...
+[gtsrb] top-9 LogME: ['efficientvit_b2.r224_in1k', 'efficientvit_b1.r256_in1k', 'deit_small_distilled_patch16_224.fb_in1k', 'cait_s24_384.fb_dist_in1k', 'cait_s36_384.fb_dist_in1k', 'efficientvit_b0.r224_in1k', 'flexivit_small.300ep_in1k', 'vit_small_r26_s32_384.augreg_in21k_ft_in1k', 'deit3_small_patch16_224.fb_in22k_ft_in1k']
+Sanity train: samples=23976, classes=43, feature_shapes=[(23976, 2560), (23976, 1600), (23976, 384), (23976, 384), (23976, 384), (23976, 1280), (23976, 384), (23976, 384), (23976, 384)]
+Sanity val: samples=2664, classes=43, feature_shapes=[(2664, 2560), (2664, 1600), (2664, 384), (2664, 384), (2664, 384), (2664, 1280), (2664, 384), (2664, 384), (2664, 384)]
+Sanity test: samples=12630, classes=43, feature_shapes=[(12630, 2560), (12630, 1600), (12630, 384), (12630, 384), (12630, 384), (12630, 1280), (12630, 384), (12630, 384), (12630, 384)]
+Dataset: gtsrb
+Ensemble: task9_logme_top9
+Run name: gtsrb_task9_logme_top9_direct_offline
+Backbones: efficientvit_b2.r224_in1k, efficientvit_b1.r256_in1k, deit_small_distilled_patch16_224.fb_in1k, cait_s24_384.fb_dist_in1k, cait_s36_384.fb_dist_in1k, efficientvit_b0.r224_in1k, flexivit_small.300ep_in1k, vit_small_r26_s32_384.augreg_in21k_ft_in1k, deit3_small_patch16_224.fb_in22k_ft_in1k
+Feature dims: [2560, 1600, 384, 384, 384, 1280, 384, 384, 384]
+Fusion type: direct
+Projected dim per backbone: 0
+Final concat dim: 7744
+Num classes: 43
+Train samples per class: all
+Train samples used: 23976
+Total params: 3987499
+Trainable params: 3987499
+Epoch 1 | Train Loss: 0.6499 | Val Loss: 0.1547 | Val Acc: 0.9580
+Epoch 2 | Train Loss: 0.1073 | Val Loss: 0.0701 | Val Acc: 0.9764
+Epoch 3 | Train Loss: 0.0576 | Val Loss: 0.0462 | Val Acc: 0.9880
+Epoch 4 | Train Loss: 0.0345 | Val Loss: 0.0339 | Val Acc: 0.9914
+Epoch 5 | Train Loss: 0.0242 | Val Loss: 0.0281 | Val Acc: 0.9910
+Epoch 6 | Train Loss: 0.0292 | Val Loss: 0.0382 | Val Acc: 0.9884
+Epoch 7 | Train Loss: 0.0484 | Val Loss: 0.1247 | Val Acc: 0.9587
+Epoch 8 | Train Loss: 0.0409 | Val Loss: 0.0321 | Val Acc: 0.9899
+Epoch 9 | Train Loss: 0.0361 | Val Loss: 0.0609 | Val Acc: 0.9824
+Epoch 10 | Train Loss: 0.0304 | Val Loss: 0.0383 | Val Acc: 0.9869
+Epoch 11 | Train Loss: 0.0413 | Val Loss: 0.0464 | Val Acc: 0.9857
+Epoch 12 | Train Loss: 0.0534 | Val Loss: 0.0454 | Val Acc: 0.9865
+Epoch 13 | Train Loss: 0.0338 | Val Loss: 0.0142 | Val Acc: 0.9955
+Epoch 14 | Train Loss: 0.0370 | Val Loss: 0.0327 | Val Acc: 0.9891
+Epoch 15 | Train Loss: 0.0263 | Val Loss: 0.0287 | Val Acc: 0.9925
+Epoch 16 | Train Loss: 0.0253 | Val Loss: 0.0247 | Val Acc: 0.9929
+Epoch 17 | Train Loss: 0.0328 | Val Loss: 0.0312 | Val Acc: 0.9910
+Epoch 18 | Train Loss: 0.0275 | Val Loss: 0.0341 | Val Acc: 0.9884
+Epoch 19 | Train Loss: 0.0358 | Val Loss: 0.0421 | Val Acc: 0.9857
+Epoch 20 | Train Loss: 0.0266 | Val Loss: 0.0275 | Val Acc: 0.9906
+Epoch 21 | Train Loss: 0.0266 | Val Loss: 0.0515 | Val Acc: 0.9857
+Epoch 22 | Train Loss: 0.0353 | Val Loss: 0.0667 | Val Acc: 0.9812
+Epoch 23 | Train Loss: 0.0362 | Val Loss: 0.0366 | Val Acc: 0.9895
+Epoch 24 | Train Loss: 0.0260 | Val Loss: 0.0210 | Val Acc: 0.9932
+Epoch 25 | Train Loss: 0.0230 | Val Loss: 0.0375 | Val Acc: 0.9876
+Epoch 26 | Train Loss: 0.0350 | Val Loss: 0.0445 | Val Acc: 0.9880
+Epoch 27 | Train Loss: 0.0321 | Val Loss: 0.0428 | Val Acc: 0.9880
+Epoch 28 | Train Loss: 0.0309 | Val Loss: 0.0196 | Val Acc: 0.9940
+Epoch 29 | Train Loss: 0.0244 | Val Loss: 0.0555 | Val Acc: 0.9850
+Epoch 30 | Train Loss: 0.0449 | Val Loss: 0.0416 | Val Acc: 0.9884
+Epoch 31 | Train Loss: 0.0333 | Val Loss: 0.0490 | Val Acc: 0.9876
+Epoch 32 | Train Loss: 0.0181 | Val Loss: 0.0410 | Val Acc: 0.9902
+Epoch 33 | Train Loss: 0.0162 | Val Loss: 0.0413 | Val Acc: 0.9925
+Epoch 34 | Train Loss: 0.0181 | Val Loss: 0.0331 | Val Acc: 0.9936
+Epoch 35 | Train Loss: 0.0360 | Val Loss: 0.0334 | Val Acc: 0.9902
+Epoch 36 | Train Loss: 0.0287 | Val Loss: 0.0490 | Val Acc: 0.9914
+Epoch 37 | Train Loss: 0.0277 | Val Loss: 0.0473 | Val Acc: 0.9925
+Epoch 38 | Train Loss: 0.0235 | Val Loss: 0.0577 | Val Acc: 0.9902
+Epoch 39 | Train Loss: 0.0247 | Val Loss: 0.0307 | Val Acc: 0.9944
+Epoch 40 | Train Loss: 0.0390 | Val Loss: 0.0530 | Val Acc: 0.9880
+Epoch 41 | Train Loss: 0.0297 | Val Loss: 0.0357 | Val Acc: 0.9929
+Epoch 42 | Train Loss: 0.0249 | Val Loss: 0.0382 | Val Acc: 0.9906
+Epoch 43 | Train Loss: 0.0307 | Val Loss: 0.0632 | Val Acc: 0.9880
+Epoch 44 | Train Loss: 0.0157 | Val Loss: 0.0437 | Val Acc: 0.9906
+Epoch 45 | Train Loss: 0.0248 | Val Loss: 0.0665 | Val Acc: 0.9865
+Epoch 46 | Train Loss: 0.0247 | Val Loss: 0.0369 | Val Acc: 0.9929
+Epoch 47 | Train Loss: 0.0302 | Val Loss: 0.0242 | Val Acc: 0.9925
+Epoch 48 | Train Loss: 0.0336 | Val Loss: 0.0273 | Val Acc: 0.9936
+Epoch 49 | Train Loss: 0.0200 | Val Loss: 0.0637 | Val Acc: 0.9891
+Epoch 50 | Train Loss: 0.0188 | Val Loss: 0.0717 | Val Acc: 0.9895
+Epoch 51 | Train Loss: 0.0258 | Val Loss: 0.0478 | Val Acc: 0.9925
+Epoch 52 | Train Loss: 0.0276 | Val Loss: 0.0289 | Val Acc: 0.9914
+Epoch 53 | Train Loss: 0.0321 | Val Loss: 0.0460 | Val Acc: 0.9884
+Epoch 54 | Train Loss: 0.0176 | Val Loss: 0.0392 | Val Acc: 0.9917
+Epoch 55 | Train Loss: 0.0317 | Val Loss: 0.0395 | Val Acc: 0.9929
+Epoch 56 | Train Loss: 0.0453 | Val Loss: 0.0479 | Val Acc: 0.9929
+Epoch 57 | Train Loss: 0.0162 | Val Loss: 0.0461 | Val Acc: 0.9917
+Epoch 58 | Train Loss: 0.0163 | Val Loss: 0.0404 | Val Acc: 0.9929
+Epoch 59 | Train Loss: 0.0099 | Val Loss: 0.0359 | Val Acc: 0.9932
+Epoch 60 | Train Loss: 0.0226 | Val Loss: 0.0797 | Val Acc: 0.9902
+
+Best Validation Accuracy: 0.9955
+Test Accuracy:            0.8116
+Report saved to:          Paths/report_projected_global_probe_offline_gtsrb_task9_logme_top9_direct_offline.txt
+JSON report saved to:     Paths/report_projected_global_probe_offline_gtsrb_task9_logme_top9_direct_offline.json
+[gtsrb] seed=42 test_acc=0.8116
+Sanity train: samples=23976, classes=43, feature_shapes=[(23976, 2560), (23976, 1600), (23976, 384), (23976, 384), (23976, 384), (23976, 1280), (23976, 384), (23976, 384), (23976, 384)]
+Sanity val: samples=2664, classes=43, feature_shapes=[(2664, 2560), (2664, 1600), (2664, 384), (2664, 384), (2664, 384), (2664, 1280), (2664, 384), (2664, 384), (2664, 384)]
+Sanity test: samples=12630, classes=43, feature_shapes=[(12630, 2560), (12630, 1600), (12630, 384), (12630, 384), (12630, 384), (12630, 1280), (12630, 384), (12630, 384), (12630, 384)]
+Dataset: gtsrb
+Ensemble: task9_logme_top9
+Run name: gtsrb_task9_logme_top9_direct_offline
+Backbones: efficientvit_b2.r224_in1k, efficientvit_b1.r256_in1k, deit_small_distilled_patch16_224.fb_in1k, cait_s24_384.fb_dist_in1k, cait_s36_384.fb_dist_in1k, efficientvit_b0.r224_in1k, flexivit_small.300ep_in1k, vit_small_r26_s32_384.augreg_in21k_ft_in1k, deit3_small_patch16_224.fb_in22k_ft_in1k
+Feature dims: [2560, 1600, 384, 384, 384, 1280, 384, 384, 384]
+Fusion type: direct
+Projected dim per backbone: 0
+Final concat dim: 7744
+Num classes: 43
+Train samples per class: all
+Train samples used: 23976
+Total params: 3987499
+Trainable params: 3987499
+Epoch 1 | Train Loss: 0.6436 | Val Loss: 0.1932 | Val Acc: 0.9392
+Epoch 2 | Train Loss: 0.1063 | Val Loss: 0.0687 | Val Acc: 0.9827
+Epoch 3 | Train Loss: 0.0572 | Val Loss: 0.0529 | Val Acc: 0.9816
+Epoch 4 | Train Loss: 0.0399 | Val Loss: 0.0443 | Val Acc: 0.9872
+Epoch 5 | Train Loss: 0.0296 | Val Loss: 0.0207 | Val Acc: 0.9947
+Epoch 6 | Train Loss: 0.0268 | Val Loss: 0.0270 | Val Acc: 0.9906
+Epoch 7 | Train Loss: 0.0495 | Val Loss: 0.0302 | Val Acc: 0.9914
+Epoch 8 | Train Loss: 0.0447 | Val Loss: 0.0635 | Val Acc: 0.9782
+Epoch 9 | Train Loss: 0.0430 | Val Loss: 0.0392 | Val Acc: 0.9887
+Epoch 10 | Train Loss: 0.0478 | Val Loss: 0.0397 | Val Acc: 0.9857
+Epoch 11 | Train Loss: 0.0348 | Val Loss: 0.0623 | Val Acc: 0.9809
+Epoch 12 | Train Loss: 0.0342 | Val Loss: 0.0494 | Val Acc: 0.9842
+Epoch 13 | Train Loss: 0.0348 | Val Loss: 0.0887 | Val Acc: 0.9748
+Epoch 14 | Train Loss: 0.0348 | Val Loss: 0.0236 | Val Acc: 0.9925
+Epoch 15 | Train Loss: 0.0345 | Val Loss: 0.0730 | Val Acc: 0.9797
+Epoch 16 | Train Loss: 0.0608 | Val Loss: 0.0575 | Val Acc: 0.9846
+Epoch 17 | Train Loss: 0.0230 | Val Loss: 0.0267 | Val Acc: 0.9925
+Epoch 18 | Train Loss: 0.0227 | Val Loss: 0.0318 | Val Acc: 0.9906
+Epoch 19 | Train Loss: 0.0262 | Val Loss: 0.0544 | Val Acc: 0.9876
+Epoch 20 | Train Loss: 0.0476 | Val Loss: 0.0761 | Val Acc: 0.9831
+Epoch 21 | Train Loss: 0.0335 | Val Loss: 0.0406 | Val Acc: 0.9910
+Epoch 22 | Train Loss: 0.0300 | Val Loss: 0.0276 | Val Acc: 0.9932
+Epoch 23 | Train Loss: 0.0254 | Val Loss: 0.0350 | Val Acc: 0.9876
+Epoch 24 | Train Loss: 0.0235 | Val Loss: 0.0254 | Val Acc: 0.9932
+Epoch 25 | Train Loss: 0.0206 | Val Loss: 0.0428 | Val Acc: 0.9891
+Epoch 26 | Train Loss: 0.0493 | Val Loss: 0.0454 | Val Acc: 0.9902
+Epoch 27 | Train Loss: 0.0413 | Val Loss: 0.0346 | Val Acc: 0.9910
+Epoch 28 | Train Loss: 0.0417 | Val Loss: 0.0669 | Val Acc: 0.9865
+Epoch 29 | Train Loss: 0.0270 | Val Loss: 0.0388 | Val Acc: 0.9899
+Epoch 30 | Train Loss: 0.0186 | Val Loss: 0.0316 | Val Acc: 0.9917
+Epoch 31 | Train Loss: 0.0164 | Val Loss: 0.0257 | Val Acc: 0.9921
+Epoch 32 | Train Loss: 0.0359 | Val Loss: 0.0518 | Val Acc: 0.9869
+Epoch 33 | Train Loss: 0.0424 | Val Loss: 0.0874 | Val Acc: 0.9812
+Epoch 34 | Train Loss: 0.0263 | Val Loss: 0.0251 | Val Acc: 0.9955
+Epoch 35 | Train Loss: 0.0228 | Val Loss: 0.0569 | Val Acc: 0.9902
+Epoch 36 | Train Loss: 0.0239 | Val Loss: 0.0308 | Val Acc: 0.9925
+Epoch 37 | Train Loss: 0.0310 | Val Loss: 0.0294 | Val Acc: 0.9947
+Epoch 38 | Train Loss: 0.0284 | Val Loss: 0.0728 | Val Acc: 0.9865
+Epoch 39 | Train Loss: 0.0374 | Val Loss: 0.0588 | Val Acc: 0.9861
+Epoch 40 | Train Loss: 0.0332 | Val Loss: 0.0219 | Val Acc: 0.9944
+Epoch 41 | Train Loss: 0.0100 | Val Loss: 0.0122 | Val Acc: 0.9959
+Epoch 42 | Train Loss: 0.0128 | Val Loss: 0.0199 | Val Acc: 0.9959
+Epoch 43 | Train Loss: 0.0182 | Val Loss: 0.0587 | Val Acc: 0.9899
+Epoch 44 | Train Loss: 0.0334 | Val Loss: 0.0317 | Val Acc: 0.9917
+Epoch 45 | Train Loss: 0.0248 | Val Loss: 0.0387 | Val Acc: 0.9921
+Epoch 46 | Train Loss: 0.0193 | Val Loss: 0.0189 | Val Acc: 0.9947
+Epoch 47 | Train Loss: 0.0165 | Val Loss: 0.0462 | Val Acc: 0.9910
+Epoch 48 | Train Loss: 0.0296 | Val Loss: 0.0509 | Val Acc: 0.9910
+Epoch 49 | Train Loss: 0.0475 | Val Loss: 0.0385 | Val Acc: 0.9914
+Epoch 50 | Train Loss: 0.0245 | Val Loss: 0.0477 | Val Acc: 0.9899
+Epoch 51 | Train Loss: 0.0210 | Val Loss: 0.0705 | Val Acc: 0.9891
+Epoch 52 | Train Loss: 0.0364 | Val Loss: 0.0560 | Val Acc: 0.9887
+Epoch 53 | Train Loss: 0.0199 | Val Loss: 0.0397 | Val Acc: 0.9917
+Epoch 54 | Train Loss: 0.0216 | Val Loss: 0.0375 | Val Acc: 0.9917
+Epoch 55 | Train Loss: 0.0209 | Val Loss: 0.0452 | Val Acc: 0.9932
+Epoch 56 | Train Loss: 0.0225 | Val Loss: 0.0346 | Val Acc: 0.9959
+Epoch 57 | Train Loss: 0.0176 | Val Loss: 0.0256 | Val Acc: 0.9959
+Epoch 58 | Train Loss: 0.0285 | Val Loss: 0.0748 | Val Acc: 0.9906
+Epoch 59 | Train Loss: 0.0306 | Val Loss: 0.0606 | Val Acc: 0.9936
+Epoch 60 | Train Loss: 0.0183 | Val Loss: 0.0736 | Val Acc: 0.9914
+
+Best Validation Accuracy: 0.9959
+Test Accuracy:            0.8133
+Report saved to:          Paths/report_projected_global_probe_offline_gtsrb_task9_logme_top9_direct_offline.txt
+JSON report saved to:     Paths/report_projected_global_probe_offline_gtsrb_task9_logme_top9_direct_offline.json
+[gtsrb] seed=123 test_acc=0.8133
+Sanity train: samples=23976, classes=43, feature_shapes=[(23976, 2560), (23976, 1600), (23976, 384), (23976, 384), (23976, 384), (23976, 1280), (23976, 384), (23976, 384), (23976, 384)]
+Sanity val: samples=2664, classes=43, feature_shapes=[(2664, 2560), (2664, 1600), (2664, 384), (2664, 384), (2664, 384), (2664, 1280), (2664, 384), (2664, 384), (2664, 384)]
+Sanity test: samples=12630, classes=43, feature_shapes=[(12630, 2560), (12630, 1600), (12630, 384), (12630, 384), (12630, 384), (12630, 1280), (12630, 384), (12630, 384), (12630, 384)]
+Dataset: gtsrb
+Ensemble: task9_logme_top9
+Run name: gtsrb_task9_logme_top9_direct_offline
+Backbones: efficientvit_b2.r224_in1k, efficientvit_b1.r256_in1k, deit_small_distilled_patch16_224.fb_in1k, cait_s24_384.fb_dist_in1k, cait_s36_384.fb_dist_in1k, efficientvit_b0.r224_in1k, flexivit_small.300ep_in1k, vit_small_r26_s32_384.augreg_in21k_ft_in1k, deit3_small_patch16_224.fb_in22k_ft_in1k
+Feature dims: [2560, 1600, 384, 384, 384, 1280, 384, 384, 384]
+Fusion type: direct
+Projected dim per backbone: 0
+Final concat dim: 7744
+Num classes: 43
+Train samples per class: all
+Train samples used: 23976
+Total params: 3987499
+Trainable params: 3987499
+Epoch 1 | Train Loss: 0.6949 | Val Loss: 0.1373 | Val Acc: 0.9670
+Epoch 2 | Train Loss: 0.1107 | Val Loss: 0.0732 | Val Acc: 0.9812
+Epoch 3 | Train Loss: 0.0608 | Val Loss: 0.0487 | Val Acc: 0.9839
+Epoch 4 | Train Loss: 0.0383 | Val Loss: 0.0343 | Val Acc: 0.9929
+Epoch 5 | Train Loss: 0.0377 | Val Loss: 0.0425 | Val Acc: 0.9854
+Epoch 6 | Train Loss: 0.0306 | Val Loss: 0.0305 | Val Acc: 0.9902
+Epoch 7 | Train Loss: 0.0266 | Val Loss: 0.0252 | Val Acc: 0.9936
+Epoch 8 | Train Loss: 0.0298 | Val Loss: 0.0299 | Val Acc: 0.9914
+Epoch 9 | Train Loss: 0.0295 | Val Loss: 0.0255 | Val Acc: 0.9921
+Epoch 10 | Train Loss: 0.0424 | Val Loss: 0.0531 | Val Acc: 0.9831
+Epoch 11 | Train Loss: 0.0408 | Val Loss: 0.0561 | Val Acc: 0.9850
+Epoch 12 | Train Loss: 0.0399 | Val Loss: 0.0373 | Val Acc: 0.9876
+Epoch 13 | Train Loss: 0.0284 | Val Loss: 0.0175 | Val Acc: 0.9947
+Epoch 14 | Train Loss: 0.0312 | Val Loss: 0.0187 | Val Acc: 0.9940
+Epoch 15 | Train Loss: 0.0277 | Val Loss: 0.0232 | Val Acc: 0.9925
+Epoch 16 | Train Loss: 0.0237 | Val Loss: 0.0202 | Val Acc: 0.9947
+Epoch 17 | Train Loss: 0.0326 | Val Loss: 0.0420 | Val Acc: 0.9887
+Epoch 18 | Train Loss: 0.0385 | Val Loss: 0.0510 | Val Acc: 0.9854
+Epoch 19 | Train Loss: 0.0276 | Val Loss: 0.0409 | Val Acc: 0.9854
+Epoch 20 | Train Loss: 0.0306 | Val Loss: 0.0478 | Val Acc: 0.9846
+Epoch 21 | Train Loss: 0.0495 | Val Loss: 0.0283 | Val Acc: 0.9925
+Epoch 22 | Train Loss: 0.0245 | Val Loss: 0.0415 | Val Acc: 0.9899
+Epoch 23 | Train Loss: 0.0325 | Val Loss: 0.0136 | Val Acc: 0.9962
+Epoch 24 | Train Loss: 0.0176 | Val Loss: 0.0211 | Val Acc: 0.9951
+Epoch 25 | Train Loss: 0.0163 | Val Loss: 0.0167 | Val Acc: 0.9955
+Epoch 26 | Train Loss: 0.0291 | Val Loss: 0.0391 | Val Acc: 0.9876
+Epoch 27 | Train Loss: 0.0339 | Val Loss: 0.0413 | Val Acc: 0.9902
+Epoch 28 | Train Loss: 0.0267 | Val Loss: 0.0219 | Val Acc: 0.9921
+Epoch 29 | Train Loss: 0.0282 | Val Loss: 0.0286 | Val Acc: 0.9925
+Epoch 30 | Train Loss: 0.0177 | Val Loss: 0.0525 | Val Acc: 0.9857
+Epoch 31 | Train Loss: 0.0163 | Val Loss: 0.0438 | Val Acc: 0.9906
+Epoch 32 | Train Loss: 0.0280 | Val Loss: 0.0627 | Val Acc: 0.9850
+Epoch 33 | Train Loss: 0.0367 | Val Loss: 0.0514 | Val Acc: 0.9872
+Epoch 34 | Train Loss: 0.0243 | Val Loss: 0.0321 | Val Acc: 0.9906
+Epoch 35 | Train Loss: 0.0327 | Val Loss: 0.0497 | Val Acc: 0.9876
+Epoch 36 | Train Loss: 0.0182 | Val Loss: 0.0236 | Val Acc: 0.9959
+Epoch 37 | Train Loss: 0.0225 | Val Loss: 0.0223 | Val Acc: 0.9936
+Epoch 38 | Train Loss: 0.0332 | Val Loss: 0.0365 | Val Acc: 0.9921
+Epoch 39 | Train Loss: 0.0340 | Val Loss: 0.0296 | Val Acc: 0.9914
+Epoch 40 | Train Loss: 0.0218 | Val Loss: 0.0466 | Val Acc: 0.9910
+Epoch 41 | Train Loss: 0.0322 | Val Loss: 0.0479 | Val Acc: 0.9906
+Epoch 42 | Train Loss: 0.0270 | Val Loss: 0.0342 | Val Acc: 0.9925
+Epoch 43 | Train Loss: 0.0201 | Val Loss: 0.0422 | Val Acc: 0.9906
+Epoch 44 | Train Loss: 0.0334 | Val Loss: 0.0528 | Val Acc: 0.9880
+Epoch 45 | Train Loss: 0.0191 | Val Loss: 0.0165 | Val Acc: 0.9966
+Epoch 46 | Train Loss: 0.0124 | Val Loss: 0.0270 | Val Acc: 0.9932
+Epoch 47 | Train Loss: 0.0207 | Val Loss: 0.0432 | Val Acc: 0.9914
+Epoch 48 | Train Loss: 0.0335 | Val Loss: 0.0345 | Val Acc: 0.9929
+Epoch 49 | Train Loss: 0.0394 | Val Loss: 0.0558 | Val Acc: 0.9906
+Epoch 50 | Train Loss: 0.0274 | Val Loss: 0.0206 | Val Acc: 0.9955
+Epoch 51 | Train Loss: 0.0135 | Val Loss: 0.0259 | Val Acc: 0.9947
+Epoch 52 | Train Loss: 0.0154 | Val Loss: 0.0296 | Val Acc: 0.9921
+Epoch 53 | Train Loss: 0.0220 | Val Loss: 0.0102 | Val Acc: 0.9959
+Epoch 54 | Train Loss: 0.0321 | Val Loss: 0.0995 | Val Acc: 0.9831
+Epoch 55 | Train Loss: 0.0286 | Val Loss: 0.0252 | Val Acc: 0.9951
+Epoch 56 | Train Loss: 0.0200 | Val Loss: 0.0357 | Val Acc: 0.9932
+Epoch 57 | Train Loss: 0.0223 | Val Loss: 0.0453 | Val Acc: 0.9887
+Epoch 58 | Train Loss: 0.0199 | Val Loss: 0.0216 | Val Acc: 0.9944
+Epoch 59 | Train Loss: 0.0151 | Val Loss: 0.0284 | Val Acc: 0.9947
+Epoch 60 | Train Loss: 0.0233 | Val Loss: 0.0626 | Val Acc: 0.9872
+
+Best Validation Accuracy: 0.9966
+Test Accuracy:            0.8131
+Report saved to:          Paths/report_projected_global_probe_offline_gtsrb_task9_logme_top9_direct_offline.txt
+JSON report saved to:     Paths/report_projected_global_probe_offline_gtsrb_task9_logme_top9_direct_offline.json
+[gtsrb] seed=7 test_acc=0.8131
+[flowers102] pontuando 62/80 backbones com LogME...
+[flowers102] top-9 LogME: ['vit_small_r26_s32_384.augreg_in21k_ft_in1k', 'vit_small_patch32_224.augreg_in21k_ft_in1k', 'vit_tiny_patch16_224.augreg_in21k', 'deit3_small_patch16_224.fb_in22k_ft_in1k', 'vit_tiny_r_s16_p8_224.augreg_in21k', 'vit_tiny_r_s16_p8_384.augreg_in21k_ft_in1k', 'vit_tiny_patch16_384.augreg_in21k_ft_in1k', 'eva02_tiny_patch14_224.mim_in22k', 'vit_tiny_r_s16_p8_224.augreg_in21k_ft_in1k']
+Sanity train: samples=1020, classes=102, feature_shapes=[(1020, 384), (1020, 384), (1020, 192), (1020, 384), (1020, 192), (1020, 192), (1020, 192), (1020, 192), (1020, 192)]
+Sanity val: samples=1020, classes=102, feature_shapes=[(1020, 384), (1020, 384), (1020, 192), (1020, 384), (1020, 192), (1020, 192), (1020, 192), (1020, 192), (1020, 192)]
+Sanity test: samples=6149, classes=102, feature_shapes=[(6149, 384), (6149, 384), (6149, 192), (6149, 384), (6149, 192), (6149, 192), (6149, 192), (6149, 192), (6149, 192)]
+Dataset: flowers102
+Ensemble: task9_logme_top9
+Run name: flowers102_task9_logme_top9_direct_offline
+Backbones: vit_small_r26_s32_384.augreg_in21k_ft_in1k, vit_small_patch32_224.augreg_in21k_ft_in1k, vit_tiny_patch16_224.augreg_in21k, deit3_small_patch16_224.fb_in22k_ft_in1k, vit_tiny_r_s16_p8_224.augreg_in21k, vit_tiny_r_s16_p8_384.augreg_in21k_ft_in1k, vit_tiny_patch16_384.augreg_in21k_ft_in1k, eva02_tiny_patch14_224.mim_in22k, vit_tiny_r_s16_p8_224.augreg_in21k_ft_in1k
+Feature dims: [384, 384, 192, 384, 192, 192, 192, 192, 192]
+Fusion type: direct
+Projected dim per backbone: 0
+Final concat dim: 2304
+Num classes: 102
+Train samples per class: all
+Train samples used: 1020
+Total params: 1232486
+Trainable params: 1232486
+Epoch 1 | Train Loss: 2.7363 | Val Loss: 0.3812 | Val Acc: 0.9471
+Epoch 2 | Train Loss: 0.1796 | Val Loss: 0.1383 | Val Acc: 0.9706
+Epoch 3 | Train Loss: 0.0435 | Val Loss: 0.1390 | Val Acc: 0.9637
+Epoch 4 | Train Loss: 0.0171 | Val Loss: 0.1213 | Val Acc: 0.9696
+Epoch 5 | Train Loss: 0.0086 | Val Loss: 0.1303 | Val Acc: 0.9716
+Epoch 6 | Train Loss: 0.0102 | Val Loss: 0.1009 | Val Acc: 0.9804
+Epoch 7 | Train Loss: 0.0069 | Val Loss: 0.0981 | Val Acc: 0.9775
+Epoch 8 | Train Loss: 0.0021 | Val Loss: 0.0917 | Val Acc: 0.9814
+Epoch 9 | Train Loss: 0.0028 | Val Loss: 0.0871 | Val Acc: 0.9843
+Epoch 10 | Train Loss: 0.0026 | Val Loss: 0.0907 | Val Acc: 0.9853
+Epoch 11 | Train Loss: 0.0016 | Val Loss: 0.0988 | Val Acc: 0.9824
+Epoch 12 | Train Loss: 0.0020 | Val Loss: 0.0887 | Val Acc: 0.9853
+Epoch 13 | Train Loss: 0.0008 | Val Loss: 0.1007 | Val Acc: 0.9824
+Epoch 14 | Train Loss: 0.0013 | Val Loss: 0.1039 | Val Acc: 0.9824
+Epoch 15 | Train Loss: 0.0006 | Val Loss: 0.0945 | Val Acc: 0.9833
+Epoch 16 | Train Loss: 0.0008 | Val Loss: 0.0858 | Val Acc: 0.9863
+Epoch 17 | Train Loss: 0.0003 | Val Loss: 0.0862 | Val Acc: 0.9863
+Epoch 18 | Train Loss: 0.0006 | Val Loss: 0.0852 | Val Acc: 0.9843
+Epoch 19 | Train Loss: 0.0002 | Val Loss: 0.0864 | Val Acc: 0.9843
+Epoch 20 | Train Loss: 0.0002 | Val Loss: 0.0876 | Val Acc: 0.9853
+Epoch 21 | Train Loss: 0.0002 | Val Loss: 0.0877 | Val Acc: 0.9853
+Epoch 22 | Train Loss: 0.0002 | Val Loss: 0.0867 | Val Acc: 0.9853
+Epoch 23 | Train Loss: 0.0002 | Val Loss: 0.0853 | Val Acc: 0.9853
+Epoch 24 | Train Loss: 0.0002 | Val Loss: 0.0842 | Val Acc: 0.9853
+Epoch 25 | Train Loss: 0.0001 | Val Loss: 0.0839 | Val Acc: 0.9863
+Epoch 26 | Train Loss: 0.0001 | Val Loss: 0.0844 | Val Acc: 0.9863
+Epoch 27 | Train Loss: 0.0001 | Val Loss: 0.0849 | Val Acc: 0.9863
+Epoch 28 | Train Loss: 0.0002 | Val Loss: 0.0852 | Val Acc: 0.9863
+Epoch 29 | Train Loss: 0.0001 | Val Loss: 0.0854 | Val Acc: 0.9863
+Epoch 30 | Train Loss: 0.0001 | Val Loss: 0.0851 | Val Acc: 0.9863
+Epoch 31 | Train Loss: 0.0001 | Val Loss: 0.0847 | Val Acc: 0.9863
+Epoch 32 | Train Loss: 0.0001 | Val Loss: 0.0843 | Val Acc: 0.9863
+Epoch 33 | Train Loss: 0.0001 | Val Loss: 0.0839 | Val Acc: 0.9863
+Epoch 34 | Train Loss: 0.0001 | Val Loss: 0.0829 | Val Acc: 0.9863
+Epoch 35 | Train Loss: 0.0001 | Val Loss: 0.0821 | Val Acc: 0.9863
+Epoch 36 | Train Loss: 0.0001 | Val Loss: 0.0816 | Val Acc: 0.9863
+Epoch 37 | Train Loss: 0.0001 | Val Loss: 0.0809 | Val Acc: 0.9863
+Epoch 38 | Train Loss: 0.0001 | Val Loss: 0.0804 | Val Acc: 0.9853
+Epoch 39 | Train Loss: 0.0001 | Val Loss: 0.0802 | Val Acc: 0.9853
+Epoch 40 | Train Loss: 0.0001 | Val Loss: 0.0798 | Val Acc: 0.9853
+Epoch 41 | Train Loss: 0.0001 | Val Loss: 0.0795 | Val Acc: 0.9853
+Epoch 42 | Train Loss: 0.0001 | Val Loss: 0.0791 | Val Acc: 0.9853
+Epoch 43 | Train Loss: 0.0001 | Val Loss: 0.0794 | Val Acc: 0.9853
+Epoch 44 | Train Loss: 0.0002 | Val Loss: 0.0794 | Val Acc: 0.9853
+Epoch 45 | Train Loss: 0.0001 | Val Loss: 0.0800 | Val Acc: 0.9853
+Epoch 46 | Train Loss: 0.0001 | Val Loss: 0.0803 | Val Acc: 0.9853
+Epoch 47 | Train Loss: 0.0001 | Val Loss: 0.0804 | Val Acc: 0.9853
+Epoch 48 | Train Loss: 0.0001 | Val Loss: 0.0804 | Val Acc: 0.9853
+Epoch 49 | Train Loss: 0.0001 | Val Loss: 0.0803 | Val Acc: 0.9853
+Epoch 50 | Train Loss: 0.0001 | Val Loss: 0.0802 | Val Acc: 0.9853
+Epoch 51 | Train Loss: 0.0002 | Val Loss: 0.0801 | Val Acc: 0.9853
+Epoch 52 | Train Loss: 0.0001 | Val Loss: 0.0800 | Val Acc: 0.9853
+Epoch 53 | Train Loss: 0.0001 | Val Loss: 0.0799 | Val Acc: 0.9853
+Epoch 54 | Train Loss: 0.0001 | Val Loss: 0.0775 | Val Acc: 0.9853
+Epoch 55 | Train Loss: 0.0001 | Val Loss: 0.0769 | Val Acc: 0.9853
+Epoch 56 | Train Loss: 0.0001 | Val Loss: 0.0761 | Val Acc: 0.9843
+Epoch 57 | Train Loss: 0.0001 | Val Loss: 0.0753 | Val Acc: 0.9843
+Epoch 58 | Train Loss: 0.0001 | Val Loss: 0.0749 | Val Acc: 0.9853
+Epoch 59 | Train Loss: 0.0001 | Val Loss: 0.0749 | Val Acc: 0.9863
+Epoch 60 | Train Loss: 0.0000 | Val Loss: 0.0749 | Val Acc: 0.9863
+
+Best Validation Accuracy: 0.9863
+Test Accuracy:            0.9868
+Report saved to:          Paths/report_projected_global_probe_offline_flowers102_task9_logme_top9_direct_offline.txt
+JSON report saved to:     Paths/report_projected_global_probe_offline_flowers102_task9_logme_top9_direct_offline.json
+[flowers102] seed=42 test_acc=0.9868
+Sanity train: samples=1020, classes=102, feature_shapes=[(1020, 384), (1020, 384), (1020, 192), (1020, 384), (1020, 192), (1020, 192), (1020, 192), (1020, 192), (1020, 192)]
+Sanity val: samples=1020, classes=102, feature_shapes=[(1020, 384), (1020, 384), (1020, 192), (1020, 384), (1020, 192), (1020, 192), (1020, 192), (1020, 192), (1020, 192)]
+Sanity test: samples=6149, classes=102, feature_shapes=[(6149, 384), (6149, 384), (6149, 192), (6149, 384), (6149, 192), (6149, 192), (6149, 192), (6149, 192), (6149, 192)]
+Dataset: flowers102
+Ensemble: task9_logme_top9
+Run name: flowers102_task9_logme_top9_direct_offline
+Backbones: vit_small_r26_s32_384.augreg_in21k_ft_in1k, vit_small_patch32_224.augreg_in21k_ft_in1k, vit_tiny_patch16_224.augreg_in21k, deit3_small_patch16_224.fb_in22k_ft_in1k, vit_tiny_r_s16_p8_224.augreg_in21k, vit_tiny_r_s16_p8_384.augreg_in21k_ft_in1k, vit_tiny_patch16_384.augreg_in21k_ft_in1k, eva02_tiny_patch14_224.mim_in22k, vit_tiny_r_s16_p8_224.augreg_in21k_ft_in1k
+Feature dims: [384, 384, 192, 384, 192, 192, 192, 192, 192]
+Fusion type: direct
+Projected dim per backbone: 0
+Final concat dim: 2304
+Num classes: 102
+Train samples per class: all
+Train samples used: 1020
+Total params: 1232486
+Trainable params: 1232486
+Epoch 1 | Train Loss: 2.7935 | Val Loss: 0.4562 | Val Acc: 0.9216
+Epoch 2 | Train Loss: 0.1847 | Val Loss: 0.1665 | Val Acc: 0.9618
+Epoch 3 | Train Loss: 0.0292 | Val Loss: 0.1264 | Val Acc: 0.9706
+Epoch 4 | Train Loss: 0.0144 | Val Loss: 0.0961 | Val Acc: 0.9735
+Epoch 5 | Train Loss: 0.0078 | Val Loss: 0.0998 | Val Acc: 0.9716
+Epoch 6 | Train Loss: 0.0032 | Val Loss: 0.1023 | Val Acc: 0.9725
+Epoch 7 | Train Loss: 0.0016 | Val Loss: 0.1062 | Val Acc: 0.9725
+Epoch 8 | Train Loss: 0.0013 | Val Loss: 0.1026 | Val Acc: 0.9755
+Epoch 9 | Train Loss: 0.0015 | Val Loss: 0.0974 | Val Acc: 0.9775
+Epoch 10 | Train Loss: 0.0010 | Val Loss: 0.0974 | Val Acc: 0.9784
+Epoch 11 | Train Loss: 0.0020 | Val Loss: 0.0951 | Val Acc: 0.9784
+Epoch 12 | Train Loss: 0.0007 | Val Loss: 0.0948 | Val Acc: 0.9755
+Epoch 13 | Train Loss: 0.0015 | Val Loss: 0.0934 | Val Acc: 0.9735
+Epoch 14 | Train Loss: 0.0003 | Val Loss: 0.1008 | Val Acc: 0.9735
+Epoch 15 | Train Loss: 0.0009 | Val Loss: 0.0945 | Val Acc: 0.9765
+Epoch 16 | Train Loss: 0.0004 | Val Loss: 0.0945 | Val Acc: 0.9745
+Epoch 17 | Train Loss: 0.0006 | Val Loss: 0.0921 | Val Acc: 0.9765
+Epoch 18 | Train Loss: 0.0003 | Val Loss: 0.0894 | Val Acc: 0.9775
+Epoch 19 | Train Loss: 0.0002 | Val Loss: 0.0871 | Val Acc: 0.9784
+Epoch 20 | Train Loss: 0.0003 | Val Loss: 0.0842 | Val Acc: 0.9784
+Epoch 21 | Train Loss: 0.0002 | Val Loss: 0.0824 | Val Acc: 0.9804
+Epoch 22 | Train Loss: 0.0002 | Val Loss: 0.0822 | Val Acc: 0.9804
+Epoch 23 | Train Loss: 0.0004 | Val Loss: 0.0880 | Val Acc: 0.9794
+Epoch 24 | Train Loss: 0.0002 | Val Loss: 0.0917 | Val Acc: 0.9775
+Epoch 25 | Train Loss: 0.0002 | Val Loss: 0.0894 | Val Acc: 0.9784
+Epoch 26 | Train Loss: 0.0004 | Val Loss: 0.0813 | Val Acc: 0.9794
+Epoch 27 | Train Loss: 0.0002 | Val Loss: 0.0823 | Val Acc: 0.9794
+Epoch 28 | Train Loss: 0.0001 | Val Loss: 0.0820 | Val Acc: 0.9794
+Epoch 29 | Train Loss: 0.0001 | Val Loss: 0.0814 | Val Acc: 0.9814
+Epoch 30 | Train Loss: 0.0003 | Val Loss: 0.0819 | Val Acc: 0.9824
+Epoch 31 | Train Loss: 0.0002 | Val Loss: 0.0818 | Val Acc: 0.9814
+Epoch 32 | Train Loss: 0.0001 | Val Loss: 0.0814 | Val Acc: 0.9824
+Epoch 33 | Train Loss: 0.0008 | Val Loss: 0.0795 | Val Acc: 0.9833
+Epoch 34 | Train Loss: 0.0004 | Val Loss: 0.0815 | Val Acc: 0.9824
+Epoch 35 | Train Loss: 0.0012 | Val Loss: 0.0946 | Val Acc: 0.9794
+Epoch 36 | Train Loss: 0.0012 | Val Loss: 0.0790 | Val Acc: 0.9843
+Epoch 37 | Train Loss: 0.0003 | Val Loss: 0.0806 | Val Acc: 0.9824
+Epoch 38 | Train Loss: 0.0002 | Val Loss: 0.0831 | Val Acc: 0.9794
+Epoch 39 | Train Loss: 0.0002 | Val Loss: 0.0838 | Val Acc: 0.9794
+Epoch 40 | Train Loss: 0.0002 | Val Loss: 0.0808 | Val Acc: 0.9794
+Epoch 41 | Train Loss: 0.0001 | Val Loss: 0.0784 | Val Acc: 0.9804
+Epoch 42 | Train Loss: 0.0002 | Val Loss: 0.0771 | Val Acc: 0.9814
+Epoch 43 | Train Loss: 0.0001 | Val Loss: 0.0773 | Val Acc: 0.9804
+Epoch 44 | Train Loss: 0.0002 | Val Loss: 0.0771 | Val Acc: 0.9814
+Epoch 45 | Train Loss: 0.0001 | Val Loss: 0.0776 | Val Acc: 0.9824
+Epoch 46 | Train Loss: 0.0001 | Val Loss: 0.0792 | Val Acc: 0.9814
+Epoch 47 | Train Loss: 0.0001 | Val Loss: 0.0790 | Val Acc: 0.9814
+Epoch 48 | Train Loss: 0.0001 | Val Loss: 0.0782 | Val Acc: 0.9814
+Epoch 49 | Train Loss: 0.0002 | Val Loss: 0.0770 | Val Acc: 0.9814
+Epoch 50 | Train Loss: 0.0001 | Val Loss: 0.0766 | Val Acc: 0.9824
+Epoch 51 | Train Loss: 0.0001 | Val Loss: 0.0762 | Val Acc: 0.9824
+Epoch 52 | Train Loss: 0.0001 | Val Loss: 0.0759 | Val Acc: 0.9814
+Epoch 53 | Train Loss: 0.0001 | Val Loss: 0.0755 | Val Acc: 0.9814
+Epoch 54 | Train Loss: 0.0001 | Val Loss: 0.0753 | Val Acc: 0.9804
+Epoch 55 | Train Loss: 0.0001 | Val Loss: 0.0758 | Val Acc: 0.9804
+Epoch 56 | Train Loss: 0.0001 | Val Loss: 0.0749 | Val Acc: 0.9804
+Epoch 57 | Train Loss: 0.0001 | Val Loss: 0.0744 | Val Acc: 0.9804
+Epoch 58 | Train Loss: 0.0000 | Val Loss: 0.0744 | Val Acc: 0.9814
+Epoch 59 | Train Loss: 0.0001 | Val Loss: 0.0749 | Val Acc: 0.9824
+Epoch 60 | Train Loss: 0.0001 | Val Loss: 0.0753 | Val Acc: 0.9824
+
+Best Validation Accuracy: 0.9843
+Test Accuracy:            0.9873
+Report saved to:          Paths/report_projected_global_probe_offline_flowers102_task9_logme_top9_direct_offline.txt
+JSON report saved to:     Paths/report_projected_global_probe_offline_flowers102_task9_logme_top9_direct_offline.json
+[flowers102] seed=123 test_acc=0.9873
+Sanity train: samples=1020, classes=102, feature_shapes=[(1020, 384), (1020, 384), (1020, 192), (1020, 384), (1020, 192), (1020, 192), (1020, 192), (1020, 192), (1020, 192)]
+Sanity val: samples=1020, classes=102, feature_shapes=[(1020, 384), (1020, 384), (1020, 192), (1020, 384), (1020, 192), (1020, 192), (1020, 192), (1020, 192), (1020, 192)]
+Sanity test: samples=6149, classes=102, feature_shapes=[(6149, 384), (6149, 384), (6149, 192), (6149, 384), (6149, 192), (6149, 192), (6149, 192), (6149, 192), (6149, 192)]
+Dataset: flowers102
+Ensemble: task9_logme_top9
+Run name: flowers102_task9_logme_top9_direct_offline
+Backbones: vit_small_r26_s32_384.augreg_in21k_ft_in1k, vit_small_patch32_224.augreg_in21k_ft_in1k, vit_tiny_patch16_224.augreg_in21k, deit3_small_patch16_224.fb_in22k_ft_in1k, vit_tiny_r_s16_p8_224.augreg_in21k, vit_tiny_r_s16_p8_384.augreg_in21k_ft_in1k, vit_tiny_patch16_384.augreg_in21k_ft_in1k, eva02_tiny_patch14_224.mim_in22k, vit_tiny_r_s16_p8_224.augreg_in21k_ft_in1k
+Feature dims: [384, 384, 192, 384, 192, 192, 192, 192, 192]
+Fusion type: direct
+Projected dim per backbone: 0
+Final concat dim: 2304
+Num classes: 102
+Train samples per class: all
+Train samples used: 1020
+Total params: 1232486
+Trainable params: 1232486
+Epoch 1 | Train Loss: 2.7104 | Val Loss: 0.3801 | Val Acc: 0.9520
+Epoch 2 | Train Loss: 0.1665 | Val Loss: 0.1279 | Val Acc: 0.9735
+Epoch 3 | Train Loss: 0.0403 | Val Loss: 0.1081 | Val Acc: 0.9725
+Epoch 4 | Train Loss: 0.0189 | Val Loss: 0.1075 | Val Acc: 0.9735
+Epoch 5 | Train Loss: 0.0091 | Val Loss: 0.1157 | Val Acc: 0.9765
+Epoch 6 | Train Loss: 0.0059 | Val Loss: 0.0858 | Val Acc: 0.9814
+Epoch 7 | Train Loss: 0.0031 | Val Loss: 0.0788 | Val Acc: 0.9863
+Epoch 8 | Train Loss: 0.0016 | Val Loss: 0.0802 | Val Acc: 0.9863
+Epoch 9 | Train Loss: 0.0011 | Val Loss: 0.0812 | Val Acc: 0.9843
+Epoch 10 | Train Loss: 0.0006 | Val Loss: 0.0817 | Val Acc: 0.9863
+Epoch 11 | Train Loss: 0.0006 | Val Loss: 0.0778 | Val Acc: 0.9853
+Epoch 12 | Train Loss: 0.0005 | Val Loss: 0.0761 | Val Acc: 0.9863
+Epoch 13 | Train Loss: 0.0018 | Val Loss: 0.0737 | Val Acc: 0.9863
+Epoch 14 | Train Loss: 0.0007 | Val Loss: 0.0752 | Val Acc: 0.9853
+Epoch 15 | Train Loss: 0.0029 | Val Loss: 0.0759 | Val Acc: 0.9843
+Epoch 16 | Train Loss: 0.0042 | Val Loss: 0.0732 | Val Acc: 0.9833
+Epoch 17 | Train Loss: 0.0006 | Val Loss: 0.0788 | Val Acc: 0.9824
+Epoch 18 | Train Loss: 0.0011 | Val Loss: 0.0764 | Val Acc: 0.9814
+Epoch 19 | Train Loss: 0.0002 | Val Loss: 0.0743 | Val Acc: 0.9824
+Epoch 20 | Train Loss: 0.0005 | Val Loss: 0.0751 | Val Acc: 0.9814
+Epoch 21 | Train Loss: 0.0004 | Val Loss: 0.0745 | Val Acc: 0.9814
+Epoch 22 | Train Loss: 0.0003 | Val Loss: 0.0734 | Val Acc: 0.9814
+Epoch 23 | Train Loss: 0.0002 | Val Loss: 0.0726 | Val Acc: 0.9804
+Epoch 24 | Train Loss: 0.0002 | Val Loss: 0.0718 | Val Acc: 0.9814
+Epoch 25 | Train Loss: 0.0002 | Val Loss: 0.0726 | Val Acc: 0.9833
+Epoch 26 | Train Loss: 0.0002 | Val Loss: 0.0732 | Val Acc: 0.9843
+Epoch 27 | Train Loss: 0.0001 | Val Loss: 0.0724 | Val Acc: 0.9843
+Epoch 28 | Train Loss: 0.0002 | Val Loss: 0.0715 | Val Acc: 0.9853
+Epoch 29 | Train Loss: 0.0002 | Val Loss: 0.0708 | Val Acc: 0.9843
+Epoch 30 | Train Loss: 0.0001 | Val Loss: 0.0704 | Val Acc: 0.9843
+Epoch 31 | Train Loss: 0.0001 | Val Loss: 0.0701 | Val Acc: 0.9853
+Epoch 32 | Train Loss: 0.0001 | Val Loss: 0.0700 | Val Acc: 0.9853
+Epoch 33 | Train Loss: 0.0002 | Val Loss: 0.0691 | Val Acc: 0.9853
+Epoch 34 | Train Loss: 0.0001 | Val Loss: 0.0689 | Val Acc: 0.9853
+Epoch 35 | Train Loss: 0.0002 | Val Loss: 0.0686 | Val Acc: 0.9853
+Epoch 36 | Train Loss: 0.0001 | Val Loss: 0.0681 | Val Acc: 0.9863
+Epoch 37 | Train Loss: 0.0001 | Val Loss: 0.0678 | Val Acc: 0.9863
+Epoch 38 | Train Loss: 0.0001 | Val Loss: 0.0683 | Val Acc: 0.9863
+Epoch 39 | Train Loss: 0.0001 | Val Loss: 0.0692 | Val Acc: 0.9853
+Epoch 40 | Train Loss: 0.0001 | Val Loss: 0.0702 | Val Acc: 0.9853
+Epoch 41 | Train Loss: 0.0001 | Val Loss: 0.0707 | Val Acc: 0.9853
+Epoch 42 | Train Loss: 0.0001 | Val Loss: 0.0708 | Val Acc: 0.9853
+Epoch 43 | Train Loss: 0.0001 | Val Loss: 0.0707 | Val Acc: 0.9863
+Epoch 44 | Train Loss: 0.0001 | Val Loss: 0.0705 | Val Acc: 0.9863
+Epoch 45 | Train Loss: 0.0001 | Val Loss: 0.0704 | Val Acc: 0.9863
+Epoch 46 | Train Loss: 0.0001 | Val Loss: 0.0703 | Val Acc: 0.9863
+Epoch 47 | Train Loss: 0.0001 | Val Loss: 0.0702 | Val Acc: 0.9873
+Epoch 48 | Train Loss: 0.0001 | Val Loss: 0.0703 | Val Acc: 0.9873
+Epoch 49 | Train Loss: 0.0001 | Val Loss: 0.0703 | Val Acc: 0.9873
+Epoch 50 | Train Loss: 0.0002 | Val Loss: 0.0740 | Val Acc: 0.9873
+Epoch 51 | Train Loss: 0.0001 | Val Loss: 0.0807 | Val Acc: 0.9873
+Epoch 52 | Train Loss: 0.0003 | Val Loss: 0.0742 | Val Acc: 0.9873
+Epoch 53 | Train Loss: 0.0001 | Val Loss: 0.0720 | Val Acc: 0.9863
+Epoch 54 | Train Loss: 0.0001 | Val Loss: 0.0715 | Val Acc: 0.9863
+Epoch 55 | Train Loss: 0.0001 | Val Loss: 0.0711 | Val Acc: 0.9863
+Epoch 56 | Train Loss: 0.0001 | Val Loss: 0.0708 | Val Acc: 0.9853
+Epoch 57 | Train Loss: 0.0001 | Val Loss: 0.0704 | Val Acc: 0.9863
+Epoch 58 | Train Loss: 0.0001 | Val Loss: 0.0701 | Val Acc: 0.9853
+Epoch 59 | Train Loss: 0.0000 | Val Loss: 0.0699 | Val Acc: 0.9853
+Epoch 60 | Train Loss: 0.0001 | Val Loss: 0.0701 | Val Acc: 0.9853
+
+Best Validation Accuracy: 0.9873
+Test Accuracy:            0.9885
+Report saved to:          Paths/report_projected_global_probe_offline_flowers102_task9_logme_top9_direct_offline.txt
+JSON report saved to:     Paths/report_projected_global_probe_offline_flowers102_task9_logme_top9_direct_offline.json
+[flowers102] seed=7 test_acc=0.9885
+[eurosat_rgb] pontuando 62/80 backbones com LogME...
+[eurosat_rgb] top-9 LogME: ['vit_small_r26_s32_384.augreg_in21k_ft_in1k', 'cait_s24_384.fb_dist_in1k', 'cait_s36_384.fb_dist_in1k', 'deit_small_distilled_patch16_224.fb_in1k', 'flexivit_small.300ep_in1k', 'vit_tiny_r_s16_p8_384.augreg_in21k_ft_in1k', 'vit_tiny_r_s16_p8_224.augreg_in21k', 'vit_tiny_r_s16_p8_224.augreg_in21k_ft_in1k', 'efficientformerv2_s2.snap_dist_in1k']
+Sanity train: samples=16200, classes=10, feature_shapes=[(16200, 384), (16200, 384), (16200, 384), (16200, 384), (16200, 384), (16200, 192), (16200, 192), (16200, 192), (16200, 288)]
+Sanity val: samples=5400, classes=10, feature_shapes=[(5400, 384), (5400, 384), (5400, 384), (5400, 384), (5400, 384), (5400, 192), (5400, 192), (5400, 192), (5400, 288)]
+Sanity test: samples=5400, classes=10, feature_shapes=[(5400, 384), (5400, 384), (5400, 384), (5400, 384), (5400, 384), (5400, 192), (5400, 192), (5400, 192), (5400, 288)]
+Dataset: eurosat_rgb
+Ensemble: task9_logme_top9
+Run name: eurosat_rgb_task9_logme_top9_direct_offline
+Backbones: vit_small_r26_s32_384.augreg_in21k_ft_in1k, cait_s24_384.fb_dist_in1k, cait_s36_384.fb_dist_in1k, deit_small_distilled_patch16_224.fb_in1k, flexivit_small.300ep_in1k, vit_tiny_r_s16_p8_384.augreg_in21k_ft_in1k, vit_tiny_r_s16_p8_224.augreg_in21k, vit_tiny_r_s16_p8_224.augreg_in21k_ft_in1k, efficientformerv2_s2.snap_dist_in1k
+Feature dims: [384, 384, 384, 384, 384, 192, 192, 192, 288]
+Fusion type: direct
+Projected dim per backbone: 0
+Final concat dim: 2784
+Num classes: 10
+Train samples per class: all
+Train samples used: 16200
+Total params: 1431050
+Trainable params: 1431050
+Epoch 1 | Train Loss: 0.2173 | Val Loss: 0.1211 | Val Acc: 0.9567
+Epoch 2 | Train Loss: 0.0969 | Val Loss: 0.1165 | Val Acc: 0.9622
+Epoch 3 | Train Loss: 0.0732 | Val Loss: 0.1034 | Val Acc: 0.9643
+Epoch 4 | Train Loss: 0.0551 | Val Loss: 0.1036 | Val Acc: 0.9644
+Epoch 5 | Train Loss: 0.0385 | Val Loss: 0.1126 | Val Acc: 0.9656
+Epoch 6 | Train Loss: 0.0387 | Val Loss: 0.0828 | Val Acc: 0.9722
+Epoch 7 | Train Loss: 0.0237 | Val Loss: 0.1032 | Val Acc: 0.9689
+Epoch 8 | Train Loss: 0.0272 | Val Loss: 0.1432 | Val Acc: 0.9617
+Epoch 9 | Train Loss: 0.0221 | Val Loss: 0.1178 | Val Acc: 0.9702
+Epoch 10 | Train Loss: 0.0215 | Val Loss: 0.1498 | Val Acc: 0.9654
+Epoch 11 | Train Loss: 0.0208 | Val Loss: 0.1148 | Val Acc: 0.9719
+Epoch 12 | Train Loss: 0.0247 | Val Loss: 0.1204 | Val Acc: 0.9707
+Epoch 13 | Train Loss: 0.0185 | Val Loss: 0.1650 | Val Acc: 0.9646
+Epoch 14 | Train Loss: 0.0220 | Val Loss: 0.1239 | Val Acc: 0.9707
+Epoch 15 | Train Loss: 0.0196 | Val Loss: 0.1529 | Val Acc: 0.9665
+Epoch 16 | Train Loss: 0.0142 | Val Loss: 0.1507 | Val Acc: 0.9694
+Epoch 17 | Train Loss: 0.0180 | Val Loss: 0.1763 | Val Acc: 0.9700
+Epoch 18 | Train Loss: 0.0196 | Val Loss: 0.1346 | Val Acc: 0.9724
+Epoch 19 | Train Loss: 0.0112 | Val Loss: 0.1934 | Val Acc: 0.9641
+Epoch 20 | Train Loss: 0.0281 | Val Loss: 0.1285 | Val Acc: 0.9702
+Epoch 21 | Train Loss: 0.0135 | Val Loss: 0.1363 | Val Acc: 0.9698
+Epoch 22 | Train Loss: 0.0159 | Val Loss: 0.1656 | Val Acc: 0.9700
+Epoch 23 | Train Loss: 0.0231 | Val Loss: 0.2450 | Val Acc: 0.9609
+Epoch 24 | Train Loss: 0.0352 | Val Loss: 0.1461 | Val Acc: 0.9711
+Epoch 25 | Train Loss: 0.0211 | Val Loss: 0.1659 | Val Acc: 0.9720
+Epoch 26 | Train Loss: 0.0122 | Val Loss: 0.2046 | Val Acc: 0.9663
+Epoch 27 | Train Loss: 0.0110 | Val Loss: 0.1694 | Val Acc: 0.9717
+Epoch 28 | Train Loss: 0.0096 | Val Loss: 0.1756 | Val Acc: 0.9720
+Epoch 29 | Train Loss: 0.0086 | Val Loss: 0.1882 | Val Acc: 0.9743
+Epoch 30 | Train Loss: 0.0085 | Val Loss: 0.1864 | Val Acc: 0.9698
+Epoch 31 | Train Loss: 0.0105 | Val Loss: 0.1787 | Val Acc: 0.9730
+Epoch 32 | Train Loss: 0.0235 | Val Loss: 0.2616 | Val Acc: 0.9657
+Epoch 33 | Train Loss: 0.0229 | Val Loss: 0.2500 | Val Acc: 0.9652
+Epoch 34 | Train Loss: 0.0306 | Val Loss: 0.2641 | Val Acc: 0.9609
+Epoch 35 | Train Loss: 0.0187 | Val Loss: 0.2001 | Val Acc: 0.9669
+Epoch 36 | Train Loss: 0.0158 | Val Loss: 0.1648 | Val Acc: 0.9739
+Epoch 37 | Train Loss: 0.0167 | Val Loss: 0.2410 | Val Acc: 0.9650
+Epoch 38 | Train Loss: 0.0149 | Val Loss: 0.1981 | Val Acc: 0.9720
+Epoch 39 | Train Loss: 0.0051 | Val Loss: 0.2041 | Val Acc: 0.9694
+Epoch 40 | Train Loss: 0.0093 | Val Loss: 0.2056 | Val Acc: 0.9713
+Epoch 41 | Train Loss: 0.0187 | Val Loss: 0.2797 | Val Acc: 0.9643
+Epoch 42 | Train Loss: 0.0124 | Val Loss: 0.1857 | Val Acc: 0.9719
+Epoch 43 | Train Loss: 0.0129 | Val Loss: 0.1947 | Val Acc: 0.9739
+Epoch 44 | Train Loss: 0.0132 | Val Loss: 0.1940 | Val Acc: 0.9728
+Epoch 45 | Train Loss: 0.0023 | Val Loss: 0.1884 | Val Acc: 0.9750
+Epoch 46 | Train Loss: 0.0040 | Val Loss: 0.2554 | Val Acc: 0.9665
+Epoch 47 | Train Loss: 0.0073 | Val Loss: 0.2487 | Val Acc: 0.9706
+Epoch 48 | Train Loss: 0.0157 | Val Loss: 0.2564 | Val Acc: 0.9731
+Epoch 49 | Train Loss: 0.0273 | Val Loss: 0.2469 | Val Acc: 0.9694
+Epoch 50 | Train Loss: 0.0294 | Val Loss: 0.3044 | Val Acc: 0.9657
+Epoch 51 | Train Loss: 0.0239 | Val Loss: 0.2600 | Val Acc: 0.9707
+Epoch 52 | Train Loss: 0.0168 | Val Loss: 0.2316 | Val Acc: 0.9698
+Epoch 53 | Train Loss: 0.0134 | Val Loss: 0.2375 | Val Acc: 0.9717
+Epoch 54 | Train Loss: 0.0069 | Val Loss: 0.2067 | Val Acc: 0.9739
+Epoch 55 | Train Loss: 0.0052 | Val Loss: 0.2156 | Val Acc: 0.9730
+Epoch 56 | Train Loss: 0.0050 | Val Loss: 0.2007 | Val Acc: 0.9739
+Epoch 57 | Train Loss: 0.0097 | Val Loss: 0.2058 | Val Acc: 0.9741
+Epoch 58 | Train Loss: 0.0124 | Val Loss: 0.2737 | Val Acc: 0.9702
+Epoch 59 | Train Loss: 0.0077 | Val Loss: 0.3115 | Val Acc: 0.9694
+Epoch 60 | Train Loss: 0.0160 | Val Loss: 0.2511 | Val Acc: 0.9752
+
+Best Validation Accuracy: 0.9752
+Test Accuracy:            0.9778
+Report saved to:          Paths/report_projected_global_probe_offline_eurosat_rgb_task9_logme_top9_direct_offline.txt
+JSON report saved to:     Paths/report_projected_global_probe_offline_eurosat_rgb_task9_logme_top9_direct_offline.json
+[eurosat_rgb] seed=42 test_acc=0.9778
+Sanity train: samples=16200, classes=10, feature_shapes=[(16200, 384), (16200, 384), (16200, 384), (16200, 384), (16200, 384), (16200, 192), (16200, 192), (16200, 192), (16200, 288)]
+Sanity val: samples=5400, classes=10, feature_shapes=[(5400, 384), (5400, 384), (5400, 384), (5400, 384), (5400, 384), (5400, 192), (5400, 192), (5400, 192), (5400, 288)]
+Sanity test: samples=5400, classes=10, feature_shapes=[(5400, 384), (5400, 384), (5400, 384), (5400, 384), (5400, 384), (5400, 192), (5400, 192), (5400, 192), (5400, 288)]
+Dataset: eurosat_rgb
+Ensemble: task9_logme_top9
+Run name: eurosat_rgb_task9_logme_top9_direct_offline
+Backbones: vit_small_r26_s32_384.augreg_in21k_ft_in1k, cait_s24_384.fb_dist_in1k, cait_s36_384.fb_dist_in1k, deit_small_distilled_patch16_224.fb_in1k, flexivit_small.300ep_in1k, vit_tiny_r_s16_p8_384.augreg_in21k_ft_in1k, vit_tiny_r_s16_p8_224.augreg_in21k, vit_tiny_r_s16_p8_224.augreg_in21k_ft_in1k, efficientformerv2_s2.snap_dist_in1k
+Feature dims: [384, 384, 384, 384, 384, 192, 192, 192, 288]
+Fusion type: direct
+Projected dim per backbone: 0
+Final concat dim: 2784
+Num classes: 10
+Train samples per class: all
+Train samples used: 16200
+Total params: 1431050
+Trainable params: 1431050
+Epoch 1 | Train Loss: 0.2248 | Val Loss: 0.1414 | Val Acc: 0.9522
+Epoch 2 | Train Loss: 0.0972 | Val Loss: 0.0870 | Val Acc: 0.9696
+Epoch 3 | Train Loss: 0.0610 | Val Loss: 0.0987 | Val Acc: 0.9672
+Epoch 4 | Train Loss: 0.0478 | Val Loss: 0.1042 | Val Acc: 0.9652
+Epoch 5 | Train Loss: 0.0417 | Val Loss: 0.1086 | Val Acc: 0.9656
+Epoch 6 | Train Loss: 0.0363 | Val Loss: 0.1023 | Val Acc: 0.9678
+Epoch 7 | Train Loss: 0.0264 | Val Loss: 0.1092 | Val Acc: 0.9681
+Epoch 8 | Train Loss: 0.0225 | Val Loss: 0.1195 | Val Acc: 0.9676
+Epoch 9 | Train Loss: 0.0358 | Val Loss: 0.1211 | Val Acc: 0.9676
+Epoch 10 | Train Loss: 0.0282 | Val Loss: 0.1019 | Val Acc: 0.9731
+Epoch 11 | Train Loss: 0.0218 | Val Loss: 0.1150 | Val Acc: 0.9691
+Epoch 12 | Train Loss: 0.0173 | Val Loss: 0.1436 | Val Acc: 0.9672
+Epoch 13 | Train Loss: 0.0186 | Val Loss: 0.1407 | Val Acc: 0.9663
+Epoch 14 | Train Loss: 0.0194 | Val Loss: 0.1326 | Val Acc: 0.9650
+Epoch 15 | Train Loss: 0.0125 | Val Loss: 0.1218 | Val Acc: 0.9720
+Epoch 16 | Train Loss: 0.0120 | Val Loss: 0.2092 | Val Acc: 0.9628
+Epoch 17 | Train Loss: 0.0241 | Val Loss: 0.1257 | Val Acc: 0.9717
+Epoch 18 | Train Loss: 0.0155 | Val Loss: 0.1278 | Val Acc: 0.9706
+Epoch 19 | Train Loss: 0.0263 | Val Loss: 0.1346 | Val Acc: 0.9730
+Epoch 20 | Train Loss: 0.0200 | Val Loss: 0.1439 | Val Acc: 0.9707
+Epoch 21 | Train Loss: 0.0152 | Val Loss: 0.1853 | Val Acc: 0.9672
+Epoch 22 | Train Loss: 0.0265 | Val Loss: 0.1582 | Val Acc: 0.9713
+Epoch 23 | Train Loss: 0.0144 | Val Loss: 0.1515 | Val Acc: 0.9689
+Epoch 24 | Train Loss: 0.0230 | Val Loss: 0.1933 | Val Acc: 0.9633
+Epoch 25 | Train Loss: 0.0156 | Val Loss: 0.1611 | Val Acc: 0.9698
+Epoch 26 | Train Loss: 0.0097 | Val Loss: 0.1620 | Val Acc: 0.9704
+Epoch 27 | Train Loss: 0.0136 | Val Loss: 0.1801 | Val Acc: 0.9680
+Epoch 28 | Train Loss: 0.0144 | Val Loss: 0.1737 | Val Acc: 0.9687
+Epoch 29 | Train Loss: 0.0094 | Val Loss: 0.1982 | Val Acc: 0.9687
+Epoch 30 | Train Loss: 0.0086 | Val Loss: 0.1997 | Val Acc: 0.9693
+Epoch 31 | Train Loss: 0.0230 | Val Loss: 0.2332 | Val Acc: 0.9643
+Epoch 32 | Train Loss: 0.0379 | Val Loss: 0.2176 | Val Acc: 0.9670
+Epoch 33 | Train Loss: 0.0291 | Val Loss: 0.1848 | Val Acc: 0.9707
+Epoch 34 | Train Loss: 0.0129 | Val Loss: 0.1691 | Val Acc: 0.9720
+Epoch 35 | Train Loss: 0.0111 | Val Loss: 0.2183 | Val Acc: 0.9730
+Epoch 36 | Train Loss: 0.0116 | Val Loss: 0.2068 | Val Acc: 0.9711
+Epoch 37 | Train Loss: 0.0183 | Val Loss: 0.2202 | Val Acc: 0.9667
+Epoch 38 | Train Loss: 0.0151 | Val Loss: 0.2270 | Val Acc: 0.9719
+Epoch 39 | Train Loss: 0.0083 | Val Loss: 0.1793 | Val Acc: 0.9722
+Epoch 40 | Train Loss: 0.0067 | Val Loss: 0.1938 | Val Acc: 0.9715
+Epoch 41 | Train Loss: 0.0084 | Val Loss: 0.2367 | Val Acc: 0.9702
+Epoch 42 | Train Loss: 0.0181 | Val Loss: 0.2049 | Val Acc: 0.9706
+Epoch 43 | Train Loss: 0.0163 | Val Loss: 0.2153 | Val Acc: 0.9709
+Epoch 44 | Train Loss: 0.0165 | Val Loss: 0.2589 | Val Acc: 0.9657
+Epoch 45 | Train Loss: 0.0238 | Val Loss: 0.2301 | Val Acc: 0.9680
+Epoch 46 | Train Loss: 0.0193 | Val Loss: 0.2162 | Val Acc: 0.9696
+Epoch 47 | Train Loss: 0.0106 | Val Loss: 0.2578 | Val Acc: 0.9672
+Epoch 48 | Train Loss: 0.0056 | Val Loss: 0.2076 | Val Acc: 0.9733
+Epoch 49 | Train Loss: 0.0057 | Val Loss: 0.2086 | Val Acc: 0.9728
+Epoch 50 | Train Loss: 0.0044 | Val Loss: 0.2499 | Val Acc: 0.9715
+Epoch 51 | Train Loss: 0.0193 | Val Loss: 0.3032 | Val Acc: 0.9672
+Epoch 52 | Train Loss: 0.0178 | Val Loss: 0.2329 | Val Acc: 0.9722
+Epoch 53 | Train Loss: 0.0112 | Val Loss: 0.2652 | Val Acc: 0.9717
+Epoch 54 | Train Loss: 0.0135 | Val Loss: 0.2508 | Val Acc: 0.9689
+Epoch 55 | Train Loss: 0.0035 | Val Loss: 0.2647 | Val Acc: 0.9702
+Epoch 56 | Train Loss: 0.0070 | Val Loss: 0.2394 | Val Acc: 0.9713
+Epoch 57 | Train Loss: 0.0060 | Val Loss: 0.2426 | Val Acc: 0.9728
+Epoch 58 | Train Loss: 0.0138 | Val Loss: 0.2123 | Val Acc: 0.9722
+Epoch 59 | Train Loss: 0.0111 | Val Loss: 0.2867 | Val Acc: 0.9661
+Epoch 60 | Train Loss: 0.0120 | Val Loss: 0.2351 | Val Acc: 0.9737
+
+Best Validation Accuracy: 0.9737
+Test Accuracy:            0.9763
+Report saved to:          Paths/report_projected_global_probe_offline_eurosat_rgb_task9_logme_top9_direct_offline.txt
+JSON report saved to:     Paths/report_projected_global_probe_offline_eurosat_rgb_task9_logme_top9_direct_offline.json
+[eurosat_rgb] seed=123 test_acc=0.9763
+Sanity train: samples=16200, classes=10, feature_shapes=[(16200, 384), (16200, 384), (16200, 384), (16200, 384), (16200, 384), (16200, 192), (16200, 192), (16200, 192), (16200, 288)]
+Sanity val: samples=5400, classes=10, feature_shapes=[(5400, 384), (5400, 384), (5400, 384), (5400, 384), (5400, 384), (5400, 192), (5400, 192), (5400, 192), (5400, 288)]
+Sanity test: samples=5400, classes=10, feature_shapes=[(5400, 384), (5400, 384), (5400, 384), (5400, 384), (5400, 384), (5400, 192), (5400, 192), (5400, 192), (5400, 288)]
+Dataset: eurosat_rgb
+Ensemble: task9_logme_top9
+Run name: eurosat_rgb_task9_logme_top9_direct_offline
+Backbones: vit_small_r26_s32_384.augreg_in21k_ft_in1k, cait_s24_384.fb_dist_in1k, cait_s36_384.fb_dist_in1k, deit_small_distilled_patch16_224.fb_in1k, flexivit_small.300ep_in1k, vit_tiny_r_s16_p8_384.augreg_in21k_ft_in1k, vit_tiny_r_s16_p8_224.augreg_in21k, vit_tiny_r_s16_p8_224.augreg_in21k_ft_in1k, efficientformerv2_s2.snap_dist_in1k
+Feature dims: [384, 384, 384, 384, 384, 192, 192, 192, 288]
+Fusion type: direct
+Projected dim per backbone: 0
+Final concat dim: 2784
+Num classes: 10
+Train samples per class: all
+Train samples used: 16200
+Total params: 1431050
+Trainable params: 1431050
+Epoch 1 | Train Loss: 0.2298 | Val Loss: 0.1077 | Val Acc: 0.9600
+Epoch 2 | Train Loss: 0.0920 | Val Loss: 0.1091 | Val Acc: 0.9609
+Epoch 3 | Train Loss: 0.0707 | Val Loss: 0.1043 | Val Acc: 0.9626
+Epoch 4 | Train Loss: 0.0550 | Val Loss: 0.1220 | Val Acc: 0.9631
+Epoch 5 | Train Loss: 0.0370 | Val Loss: 0.1218 | Val Acc: 0.9633
+Epoch 6 | Train Loss: 0.0362 | Val Loss: 0.1143 | Val Acc: 0.9663
+Epoch 7 | Train Loss: 0.0319 | Val Loss: 0.0929 | Val Acc: 0.9715
+Epoch 8 | Train Loss: 0.0245 | Val Loss: 0.0996 | Val Acc: 0.9709
+Epoch 9 | Train Loss: 0.0217 | Val Loss: 0.1228 | Val Acc: 0.9674
+Epoch 10 | Train Loss: 0.0212 | Val Loss: 0.1041 | Val Acc: 0.9713
+Epoch 11 | Train Loss: 0.0265 | Val Loss: 0.1243 | Val Acc: 0.9698
+Epoch 12 | Train Loss: 0.0246 | Val Loss: 0.1367 | Val Acc: 0.9681
+Epoch 13 | Train Loss: 0.0157 | Val Loss: 0.1356 | Val Acc: 0.9706
+Epoch 14 | Train Loss: 0.0182 | Val Loss: 0.1275 | Val Acc: 0.9698
+Epoch 15 | Train Loss: 0.0170 | Val Loss: 0.1392 | Val Acc: 0.9687
+Epoch 16 | Train Loss: 0.0212 | Val Loss: 0.1428 | Val Acc: 0.9648
+Epoch 17 | Train Loss: 0.0232 | Val Loss: 0.1495 | Val Acc: 0.9676
+Epoch 18 | Train Loss: 0.0252 | Val Loss: 0.1672 | Val Acc: 0.9669
+Epoch 19 | Train Loss: 0.0327 | Val Loss: 0.1564 | Val Acc: 0.9719
+Epoch 20 | Train Loss: 0.0215 | Val Loss: 0.1424 | Val Acc: 0.9741
+Epoch 21 | Train Loss: 0.0104 | Val Loss: 0.1661 | Val Acc: 0.9704
+Epoch 22 | Train Loss: 0.0159 | Val Loss: 0.1653 | Val Acc: 0.9696
+Epoch 23 | Train Loss: 0.0108 | Val Loss: 0.1639 | Val Acc: 0.9731
+Epoch 24 | Train Loss: 0.0085 | Val Loss: 0.1515 | Val Acc: 0.9743
+Epoch 25 | Train Loss: 0.0140 | Val Loss: 0.1729 | Val Acc: 0.9698
+Epoch 26 | Train Loss: 0.0190 | Val Loss: 0.1790 | Val Acc: 0.9674
+Epoch 27 | Train Loss: 0.0106 | Val Loss: 0.1917 | Val Acc: 0.9691
+Epoch 28 | Train Loss: 0.0189 | Val Loss: 0.2487 | Val Acc: 0.9643
+Epoch 29 | Train Loss: 0.0438 | Val Loss: 0.2660 | Val Acc: 0.9633
+Epoch 30 | Train Loss: 0.0322 | Val Loss: 0.1869 | Val Acc: 0.9731
+Epoch 31 | Train Loss: 0.0169 | Val Loss: 0.2498 | Val Acc: 0.9685
+Epoch 32 | Train Loss: 0.0214 | Val Loss: 0.1976 | Val Acc: 0.9689
+Epoch 33 | Train Loss: 0.0137 | Val Loss: 0.1997 | Val Acc: 0.9711
+Epoch 34 | Train Loss: 0.0146 | Val Loss: 0.1801 | Val Acc: 0.9694
+Epoch 35 | Train Loss: 0.0107 | Val Loss: 0.2038 | Val Acc: 0.9685
+Epoch 36 | Train Loss: 0.0053 | Val Loss: 0.1793 | Val Acc: 0.9733
+Epoch 37 | Train Loss: 0.0088 | Val Loss: 0.1667 | Val Acc: 0.9709
+Epoch 38 | Train Loss: 0.0117 | Val Loss: 0.2276 | Val Acc: 0.9702
+Epoch 39 | Train Loss: 0.0102 | Val Loss: 0.2508 | Val Acc: 0.9663
+Epoch 40 | Train Loss: 0.0148 | Val Loss: 0.2565 | Val Acc: 0.9669
+Epoch 41 | Train Loss: 0.0145 | Val Loss: 0.2833 | Val Acc: 0.9663
+Epoch 42 | Train Loss: 0.0152 | Val Loss: 0.2874 | Val Acc: 0.9669
+Epoch 43 | Train Loss: 0.0224 | Val Loss: 0.2280 | Val Acc: 0.9713
+Epoch 44 | Train Loss: 0.0223 | Val Loss: 0.2362 | Val Acc: 0.9696
+Epoch 45 | Train Loss: 0.0083 | Val Loss: 0.2341 | Val Acc: 0.9706
+Epoch 46 | Train Loss: 0.0176 | Val Loss: 0.2251 | Val Acc: 0.9713
+Epoch 47 | Train Loss: 0.0142 | Val Loss: 0.2232 | Val Acc: 0.9737
+Epoch 48 | Train Loss: 0.0088 | Val Loss: 0.1987 | Val Acc: 0.9746
+Epoch 49 | Train Loss: 0.0045 | Val Loss: 0.2140 | Val Acc: 0.9743
+Epoch 50 | Train Loss: 0.0067 | Val Loss: 0.2473 | Val Acc: 0.9698
+Epoch 51 | Train Loss: 0.0137 | Val Loss: 0.2535 | Val Acc: 0.9737
+Epoch 52 | Train Loss: 0.0098 | Val Loss: 0.2821 | Val Acc: 0.9691
+Epoch 53 | Train Loss: 0.0197 | Val Loss: 0.2429 | Val Acc: 0.9700
+Epoch 54 | Train Loss: 0.0128 | Val Loss: 0.2334 | Val Acc: 0.9706
+Epoch 55 | Train Loss: 0.0140 | Val Loss: 0.3361 | Val Acc: 0.9672
+Epoch 56 | Train Loss: 0.0161 | Val Loss: 0.2974 | Val Acc: 0.9663
+Epoch 57 | Train Loss: 0.0115 | Val Loss: 0.2772 | Val Acc: 0.9691
+Epoch 58 | Train Loss: 0.0152 | Val Loss: 0.2755 | Val Acc: 0.9696
+Epoch 59 | Train Loss: 0.0254 | Val Loss: 0.2875 | Val Acc: 0.9669
+Epoch 60 | Train Loss: 0.0071 | Val Loss: 0.2970 | Val Acc: 0.9674
+
+Best Validation Accuracy: 0.9746
+Test Accuracy:            0.9748
+Report saved to:          Paths/report_projected_global_probe_offline_eurosat_rgb_task9_logme_top9_direct_offline.txt
+JSON report saved to:     Paths/report_projected_global_probe_offline_eurosat_rgb_task9_logme_top9_direct_offline.json
+[eurosat_rgb] seed=7 test_acc=0.9748
+=== [2/2] Tarefa 11: fusao por atencao ===
+C:\Portfólio\VIBES_CROMA_EuroSat\scripts\train_projected_global_probe_offline.py:119: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(path)
+C:\Portfólio\VIBES_CROMA_EuroSat\scripts\train_projected_global_probe_offline.py:119: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(path)
+cifar10 full seed=42 acc=0.9436 params=888,202 (+-18,560 vs direct)
+gtsrb full seed=42 acc=0.7751 params=905,131 (+-18,560 vs direct)
+flowers102 full seed=42 acc=0.9667 params=935,398 (+-18,560 vs direct)
+eurosat_rgb full seed=42 acc=0.9548 params=888,202 (+-18,560 vs direct)
+cifar10 10-shot seed=42 acc=0.8463 params=888,202 (+-18,560 vs direct)
+gtsrb 10-shot seed=42 acc=0.4779 params=905,131 (+-18,560 vs direct)
+flowers102 10-shot seed=42 acc=0.9667 params=935,398 (+-18,560 vs direct)
+eurosat_rgb 10-shot seed=42 acc=0.7859 params=888,202 (+-18,560 vs direct)
+cifar10 full seed=123 acc=0.9441 params=888,202 (+-18,560 vs direct)
+gtsrb full seed=123 acc=0.7808 params=905,131 (+-18,560 vs direct)
+flowers102 full seed=123 acc=0.9632 params=935,398 (+-18,560 vs direct)
+eurosat_rgb full seed=123 acc=0.9548 params=888,202 (+-18,560 vs direct)
+cifar10 10-shot seed=123 acc=0.8356 params=888,202 (+-18,560 vs direct)
+gtsrb 10-shot seed=123 acc=0.5064 params=905,131 (+-18,560 vs direct)
+flowers102 10-shot seed=123 acc=0.9632 params=935,398 (+-18,560 vs direct)
+eurosat_rgb 10-shot seed=123 acc=0.8035 params=888,202 (+-18,560 vs direct)
+cifar10 full seed=7 acc=0.9432 params=888,202 (+-18,560 vs direct)
+gtsrb full seed=7 acc=0.7843 params=905,131 (+-18,560 vs direct)
+flowers102 full seed=7 acc=0.9652 params=935,398 (+-18,560 vs direct)
+eurosat_rgb full seed=7 acc=0.9567 params=888,202 (+-18,560 vs direct)
+cifar10 10-shot seed=7 acc=0.8463 params=888,202 (+-18,560 vs direct)
+gtsrb 10-shot seed=7 acc=0.4770 params=905,131 (+-18,560 vs direct)
+flowers102 10-shot seed=7 acc=0.9652 params=935,398 (+-18,560 vs direct)
+eurosat_rgb 10-shot seed=7 acc=0.7993 params=888,202 (+-18,560 vs direct)
+=== TAREFAS 9 e 11: CONCLUIDO ===
