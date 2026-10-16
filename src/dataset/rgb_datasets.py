@@ -5,7 +5,7 @@ from typing import Callable
 import torch
 from torch.utils.data import Dataset, random_split
 from torchgeo.datasets import EuroSAT
-from torchvision.datasets import CIFAR10, FGVCAircraft, Flowers102, GTSRB
+from torchvision.datasets import CIFAR10, DTD, FGVCAircraft, Flowers102, GTSRB, OxfordIIITPet
 from torchvision.transforms import functional as TF
 
 
@@ -149,4 +149,60 @@ class FGVCAircraftDataset(Dataset):
     def __getitem__(self, index: int) -> dict[str, torch.Tensor]:
         image, label = self.get_raw(index)
         image = _resize_tensor(image, self.image_size)
+        return {"image": image, "label": torch.tensor(label, dtype=torch.long)}
+
+
+class OxfordPetDataset(Dataset):
+    """Oxford-IIIT Pet (37 classes, racas de gatos/caes). Splits nativos: so
+    trainval/test; o val e cortado do trainval (90/10, seed fixa, mesmo padrao
+    usado para CIFAR10Dataset/GTSRBDataset)."""
+
+    def __init__(
+        self,
+        root: str = "data/oxford_pet",
+        split: str = "train",
+        image_size: tuple[int, int] = (224, 224),
+        val_ratio: float = 0.1,
+        seed: int = 42,
+    ):
+        self.image_size = image_size
+
+        if split == "test":
+            self.dataset = OxfordIIITPet(root=root, split="test", target_types="category", download=True)
+        else:
+            base = OxfordIIITPet(root=root, split="trainval", target_types="category", download=True)
+            val_size = int(len(base) * val_ratio)
+            train_size = len(base) - val_size
+            generator = torch.Generator().manual_seed(seed)
+            train_subset, val_subset = random_split(base, [train_size, val_size], generator=generator)
+            self.dataset = train_subset if split == "train" else val_subset
+
+    def __len__(self) -> int:
+        return len(self.dataset)
+
+    def __getitem__(self, index: int) -> dict[str, torch.Tensor]:
+        image, label = self.dataset[index]
+        image = _resize_tensor(_to_tensor(image.convert("RGB")), self.image_size)
+        return {"image": image, "label": torch.tensor(label, dtype=torch.long)}
+
+
+class DTDDataset(Dataset):
+    """Describable Textures Dataset (47 classes). Splits nativos train/val/test
+    (partition 1, a default do torchvision)."""
+
+    def __init__(
+        self,
+        root: str = "data/dtd",
+        split: str = "train",
+        image_size: tuple[int, int] = (224, 224),
+    ):
+        self.dataset = DTD(root=root, split=split, download=True)
+        self.image_size = image_size
+
+    def __len__(self) -> int:
+        return len(self.dataset)
+
+    def __getitem__(self, index: int) -> dict[str, torch.Tensor]:
+        image, label = self.dataset[index]
+        image = _resize_tensor(_to_tensor(image.convert("RGB")), self.image_size)
         return {"image": image, "label": torch.tensor(label, dtype=torch.long)}

@@ -7,9 +7,11 @@ from src.dataset.common import DatasetMetadata, ResizeSample
 from src.dataset.rgb_datasets import (
     CIFAR10Dataset,
     EuroSATRGBDataset,
+    DTDDataset,
     FGVCAircraftDataset,
     Flowers102Dataset,
     GTSRBDataset,
+    OxfordPetDataset,
 )
 from src.dataset.sen12ms_s2 import SEN12MSS2Dataset
 
@@ -21,6 +23,8 @@ SUPPORTED_DATASETS = (
     "flowers102",
     "gtsrb",
     "fgvc_aircraft",
+    "oxford_pet",
+    "dtd",
     "sen12ms",
     "cloud_mask",
 )
@@ -86,6 +90,26 @@ def get_dataset_metadata(dataset_name: str) -> DatasetMetadata:
             target_key="label",
             num_input_channels=3,
             num_classes=100,
+            input_scale_divisor=1.0,
+        )
+
+    if dataset_name == "oxford_pet":
+        return DatasetMetadata(
+            name="oxford_pet",
+            task="classification",
+            target_key="label",
+            num_input_channels=3,
+            num_classes=37,
+            input_scale_divisor=1.0,
+        )
+
+    if dataset_name == "dtd":
+        return DatasetMetadata(
+            name="dtd",
+            task="classification",
+            target_key="label",
+            num_input_channels=3,
+            num_classes=47,
             input_scale_divisor=1.0,
         )
 
@@ -159,6 +183,20 @@ def load_dataset_split(
     if dataset_name == "fgvc_aircraft":
         return FGVCAircraftDataset(
             root=root or "data/fgvc_aircraft",
+            split=split,
+            image_size=image_size,
+        )
+
+    if dataset_name == "oxford_pet":
+        return OxfordPetDataset(
+            root=root or "data/oxford_pet",
+            split=split,
+            image_size=image_size,
+        )
+
+    if dataset_name == "dtd":
+        return DTDDataset(
+            root=root or "data/dtd",
             split=split,
             image_size=image_size,
         )

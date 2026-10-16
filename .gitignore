@@ -8,3 +8,10 @@ best_vit_mae.pth
 best_vit_fgmae.pth
 features/
 Paths/
+
+# Logs de execucao (run_*.sh, nohup) -- grandes, regeneraveis, especificos de
+# cada maquina. Os CSVs/JSONs de RESULTADO (task*_summary.csv,
+# *.errors.csv, ensemble_*_benchmark.json) continuam versionados de proposito,
+# para sincronizar resultados entre maquinas via git.
+*.log
+nohup.out
