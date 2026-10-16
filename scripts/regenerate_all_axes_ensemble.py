@@ -19,7 +19,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.utils.diverse_ensemble import BackboneMetadata, candidate_score_additive
+from src.utils.diverse_ensemble import BackboneMetadata, candidate_score
 from scripts.build_diverse_ensembles import summarize_ensemble, write_markdown
 
 INPUT_CSV = Path("Paths/vibes_backbone_selection/lightweight_candidate_pool.csv")
@@ -52,7 +52,7 @@ def build_greedy_order(candidates, max_size):
     selected = []
     remaining = candidates[:]
     while remaining and len(selected) < max_size:
-        best_candidate = min(remaining, key=lambda candidate: candidate_score_additive(selected, candidate))
+        best_candidate = min(remaining, key=lambda candidate: candidate_score(selected, candidate))
         selected.append(best_candidate)
         remaining = [c for c in remaining if c.model_name != best_candidate.model_name]
     return selected

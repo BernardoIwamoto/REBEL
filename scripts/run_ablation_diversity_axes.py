@@ -13,7 +13,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from scripts.extract_features import run_dataset_extraction
 from scripts.train_projected_global_probe_offline import run_for_dataset
 from src.dataset.registry import SUPPORTED_DATASETS
-from src.utils.diverse_ensemble import BackboneMetadata, candidate_score_additive
+from src.utils.diverse_ensemble import BackboneMetadata, candidate_score
 from src.utils.feature_paths import build_single_feature_stem
 
 
@@ -167,7 +167,7 @@ def select_all_axes(pool_rows_restricted: list[dict], k: int):
     selected: list[BackboneMetadata] = []
 
     while remaining and len(selected) < k:
-        candidate = min(remaining, key=lambda item: candidate_score_additive(selected, item))
+        candidate = min(remaining, key=lambda item: candidate_score(selected, item))
         selected.append(candidate)
         remaining = [item for item in remaining if item.model_name != candidate.model_name]
 
