@@ -19,7 +19,15 @@
 set -uo pipefail  # sem -e: uma falha isolada NAO deve abortar o script
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-PYTHON_BIN="${PYTHON_BIN:-python3}"
+if [ -z "${PYTHON_BIN:-}" ]; then
+  if [ -x "./.venv/Scripts/python.exe" ]; then
+    PYTHON_BIN="./.venv/Scripts/python.exe"   # venv local (Windows)
+  elif [ -x "./.venv/bin/python" ]; then
+    PYTHON_BIN="./.venv/bin/python"           # venv local (Linux/Mac)
+  else
+    PYTHON_BIN="python3"                      # fallback: python do PATH (ex: maquina remota via SSH)
+  fi
+fi
 
 echo "=== run_new_datasets_suite.sh iniciado em $(date) ==="
 echo "python: $(command -v "$PYTHON_BIN") ($($PYTHON_BIN --version 2>&1))"
