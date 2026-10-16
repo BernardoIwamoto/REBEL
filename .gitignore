@@ -7,7 +7,16 @@ best_resnet_moco.pth
 best_vit_mae.pth
 best_vit_fgmae.pth
 features/
-Paths/
+# Paths/ e ignorado por padrao (checkpoints .pth grandes etc.), MAS com
+# excecao: configuracao de selecao de ensemble (B_light, diverse_ensembles.json
+# etc.) -- sao so CSV/JSON pequenos (poucos MB no total), sem checkpoints, e
+# scripts/run_new_datasets_suite.py (e outros) dependem deles existirem num
+# clone novo. Sem essa excecao, uma maquina que so faz "git clone" nao tem
+# como rodar nada que precise do ensemble oficial. (Nota: nao da pra ignorar
+# "Paths/" com barra e negar um subcaminho depois -- o git nem desce no
+# diretorio pra conferir a excecao. Por isso ignoramos "Paths/*", um nivel.)
+Paths/*
+!Paths/vibes_backbone_selection/
 
 # Logs de execucao (run_*.sh, nohup) -- grandes, regeneraveis, especificos de
 # cada maquina. Os CSVs/JSONs de RESULTADO (task*_summary.csv,

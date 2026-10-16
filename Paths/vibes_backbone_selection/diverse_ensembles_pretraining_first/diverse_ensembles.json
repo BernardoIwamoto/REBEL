@@ -1,0 +1,1011 @@
+[
+  {
+    "ensemble_name": "pretraining_first_ensemble_4_backbones",
+    "size": 4,
+    "avg_member_time_seconds": 0.0037101544439792633,
+    "max_member_time_seconds": 0.0058019161224365234,
+    "avg_member_test_acc_report": 0.6688166875507268,
+    "families": [
+      "eva02_tiny_patch14_224",
+      "eva02_tiny_patch14_336",
+      "vit_tiny_patch16_224",
+      "xcit_nano_12_p16_384"
+    ],
+    "architecture_groups": [
+      "transformer_variant",
+      "vit"
+    ],
+    "pretraining_groups": [
+      "imagenet1k",
+      "imagenet22k",
+      "imagenet22k_ft_in1k",
+      "other"
+    ],
+    "backbone_names": [
+      "xcit_nano_12_p16_384.fb_dist_in1k",
+      "vit_tiny_patch16_224.augreg_in21k",
+      "eva02_tiny_patch14_224.mim_in22k",
+      "eva02_tiny_patch14_336.mim_in22k_ft_in1k"
+    ],
+    "members": [
+      {
+        "model_name": "xcit_nano_12_p16_384.fb_dist_in1k",
+        "family": "xcit_nano_12_p16_384",
+        "architecture_group": "transformer_variant",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.003473937511444092,
+        "max_time_seconds": 0.004918098449707031,
+        "avg_test_acc_report": 0.6400824743998608,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "vit_tiny_patch16_224.augreg_in21k",
+        "family": "vit_tiny_patch16_224",
+        "architecture_group": "vit",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.0037360340356826782,
+        "max_time_seconds": 0.005433559417724609,
+        "avg_test_acc_report": 0.7178916969901534,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_224.mim_in22k",
+        "family": "eva02_tiny_patch14_224",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k",
+        "avg_time_seconds": 0.0038081109523773193,
+        "max_time_seconds": 0.005437374114990234,
+        "avg_test_acc_report": 0.6785094160643951,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+        "family": "eva02_tiny_patch14_336",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k_ft_in1k",
+        "avg_time_seconds": 0.003822535276412964,
+        "max_time_seconds": 0.0058019161224365234,
+        "avg_test_acc_report": 0.6387831627484978,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      }
+    ]
+  },
+  {
+    "ensemble_name": "pretraining_first_ensemble_5_backbones",
+    "size": 5,
+    "avg_member_time_seconds": 0.0036988377571105955,
+    "max_member_time_seconds": 0.0058019161224365234,
+    "avg_member_test_acc_report": 0.6659687509980687,
+    "families": [
+      "coat_tiny",
+      "eva02_tiny_patch14_224",
+      "eva02_tiny_patch14_336",
+      "vit_tiny_patch16_224",
+      "xcit_nano_12_p16_384"
+    ],
+    "architecture_groups": [
+      "coat_family",
+      "transformer_variant",
+      "vit"
+    ],
+    "pretraining_groups": [
+      "imagenet1k",
+      "imagenet22k",
+      "imagenet22k_ft_in1k",
+      "other"
+    ],
+    "backbone_names": [
+      "xcit_nano_12_p16_384.fb_dist_in1k",
+      "vit_tiny_patch16_224.augreg_in21k",
+      "eva02_tiny_patch14_224.mim_in22k",
+      "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+      "coat_tiny.in1k"
+    ],
+    "members": [
+      {
+        "model_name": "xcit_nano_12_p16_384.fb_dist_in1k",
+        "family": "xcit_nano_12_p16_384",
+        "architecture_group": "transformer_variant",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.003473937511444092,
+        "max_time_seconds": 0.004918098449707031,
+        "avg_test_acc_report": 0.6400824743998608,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "vit_tiny_patch16_224.augreg_in21k",
+        "family": "vit_tiny_patch16_224",
+        "architecture_group": "vit",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.0037360340356826782,
+        "max_time_seconds": 0.005433559417724609,
+        "avg_test_acc_report": 0.7178916969901534,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_224.mim_in22k",
+        "family": "eva02_tiny_patch14_224",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k",
+        "avg_time_seconds": 0.0038081109523773193,
+        "max_time_seconds": 0.005437374114990234,
+        "avg_test_acc_report": 0.6785094160643951,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+        "family": "eva02_tiny_patch14_336",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k_ft_in1k",
+        "avg_time_seconds": 0.003822535276412964,
+        "max_time_seconds": 0.0058019161224365234,
+        "avg_test_acc_report": 0.6387831627484978,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "coat_tiny.in1k",
+        "family": "coat_tiny",
+        "architecture_group": "coat_family",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.0036535710096359253,
+        "max_time_seconds": 0.005571842193603516,
+        "avg_test_acc_report": 0.654577004787437,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      }
+    ]
+  },
+  {
+    "ensemble_name": "pretraining_first_ensemble_6_backbones",
+    "size": 6,
+    "avg_member_time_seconds": 0.0037523855765660605,
+    "max_member_time_seconds": 0.005944728851318359,
+    "avg_member_test_acc_report": 0.6036704731502355,
+    "families": [
+      "coat_tiny",
+      "convnextv2_atto",
+      "eva02_tiny_patch14_224",
+      "eva02_tiny_patch14_336",
+      "vit_tiny_patch16_224",
+      "xcit_nano_12_p16_384"
+    ],
+    "architecture_groups": [
+      "coat_family",
+      "convnext",
+      "transformer_variant",
+      "vit"
+    ],
+    "pretraining_groups": [
+      "imagenet1k",
+      "imagenet22k",
+      "imagenet22k_ft_in1k",
+      "other"
+    ],
+    "backbone_names": [
+      "xcit_nano_12_p16_384.fb_dist_in1k",
+      "vit_tiny_patch16_224.augreg_in21k",
+      "eva02_tiny_patch14_224.mim_in22k",
+      "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+      "coat_tiny.in1k",
+      "convnextv2_atto.fcmae"
+    ],
+    "members": [
+      {
+        "model_name": "xcit_nano_12_p16_384.fb_dist_in1k",
+        "family": "xcit_nano_12_p16_384",
+        "architecture_group": "transformer_variant",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.003473937511444092,
+        "max_time_seconds": 0.004918098449707031,
+        "avg_test_acc_report": 0.6400824743998608,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "vit_tiny_patch16_224.augreg_in21k",
+        "family": "vit_tiny_patch16_224",
+        "architecture_group": "vit",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.0037360340356826782,
+        "max_time_seconds": 0.005433559417724609,
+        "avg_test_acc_report": 0.7178916969901534,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_224.mim_in22k",
+        "family": "eva02_tiny_patch14_224",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k",
+        "avg_time_seconds": 0.0038081109523773193,
+        "max_time_seconds": 0.005437374114990234,
+        "avg_test_acc_report": 0.6785094160643951,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+        "family": "eva02_tiny_patch14_336",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k_ft_in1k",
+        "avg_time_seconds": 0.003822535276412964,
+        "max_time_seconds": 0.0058019161224365234,
+        "avg_test_acc_report": 0.6387831627484978,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "coat_tiny.in1k",
+        "family": "coat_tiny",
+        "architecture_group": "coat_family",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.0036535710096359253,
+        "max_time_seconds": 0.005571842193603516,
+        "avg_test_acc_report": 0.654577004787437,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "convnextv2_atto.fcmae",
+        "family": "convnextv2_atto",
+        "architecture_group": "convnext",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.004020124673843384,
+        "max_time_seconds": 0.005944728851318359,
+        "avg_test_acc_report": 0.2921790839110688,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      }
+    ]
+  },
+  {
+    "ensemble_name": "pretraining_first_ensemble_7_backbones",
+    "size": 7,
+    "avg_member_time_seconds": 0.003805158393723624,
+    "max_member_time_seconds": 0.0061969757080078125,
+    "avg_member_test_acc_report": 0.6201298649183163,
+    "families": [
+      "coat_tiny",
+      "convnextv2_atto",
+      "deit3_small_patch16_224",
+      "eva02_tiny_patch14_224",
+      "eva02_tiny_patch14_336",
+      "vit_tiny_patch16_224",
+      "xcit_nano_12_p16_384"
+    ],
+    "architecture_groups": [
+      "coat_family",
+      "convnext",
+      "transformer_variant",
+      "vit"
+    ],
+    "pretraining_groups": [
+      "imagenet1k",
+      "imagenet22k",
+      "imagenet22k_ft_in1k",
+      "other"
+    ],
+    "backbone_names": [
+      "xcit_nano_12_p16_384.fb_dist_in1k",
+      "vit_tiny_patch16_224.augreg_in21k",
+      "eva02_tiny_patch14_224.mim_in22k",
+      "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+      "coat_tiny.in1k",
+      "convnextv2_atto.fcmae",
+      "deit3_small_patch16_224.fb_in22k_ft_in1k"
+    ],
+    "members": [
+      {
+        "model_name": "xcit_nano_12_p16_384.fb_dist_in1k",
+        "family": "xcit_nano_12_p16_384",
+        "architecture_group": "transformer_variant",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.003473937511444092,
+        "max_time_seconds": 0.004918098449707031,
+        "avg_test_acc_report": 0.6400824743998608,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "vit_tiny_patch16_224.augreg_in21k",
+        "family": "vit_tiny_patch16_224",
+        "architecture_group": "vit",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.0037360340356826782,
+        "max_time_seconds": 0.005433559417724609,
+        "avg_test_acc_report": 0.7178916969901534,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_224.mim_in22k",
+        "family": "eva02_tiny_patch14_224",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k",
+        "avg_time_seconds": 0.0038081109523773193,
+        "max_time_seconds": 0.005437374114990234,
+        "avg_test_acc_report": 0.6785094160643951,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+        "family": "eva02_tiny_patch14_336",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k_ft_in1k",
+        "avg_time_seconds": 0.003822535276412964,
+        "max_time_seconds": 0.0058019161224365234,
+        "avg_test_acc_report": 0.6387831627484978,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "coat_tiny.in1k",
+        "family": "coat_tiny",
+        "architecture_group": "coat_family",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.0036535710096359253,
+        "max_time_seconds": 0.005571842193603516,
+        "avg_test_acc_report": 0.654577004787437,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "convnextv2_atto.fcmae",
+        "family": "convnextv2_atto",
+        "architecture_group": "convnext",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.004020124673843384,
+        "max_time_seconds": 0.005944728851318359,
+        "avg_test_acc_report": 0.2921790839110688,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "deit3_small_patch16_224.fb_in22k_ft_in1k",
+        "family": "deit3_small_patch16_224",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k_ft_in1k",
+        "avg_time_seconds": 0.004121795296669006,
+        "max_time_seconds": 0.0061969757080078125,
+        "avg_test_acc_report": 0.7188862155268019,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      }
+    ]
+  },
+  {
+    "ensemble_name": "pretraining_first_ensemble_8_backbones",
+    "size": 8,
+    "avg_member_time_seconds": 0.003802753984928131,
+    "max_member_time_seconds": 0.0061969757080078125,
+    "avg_member_test_acc_report": 0.6250972810342251,
+    "families": [
+      "coat_tiny",
+      "convnextv2_atto",
+      "deit3_small_patch16_224",
+      "efficientformerv2_s0",
+      "eva02_tiny_patch14_224",
+      "eva02_tiny_patch14_336",
+      "vit_tiny_patch16_224",
+      "xcit_nano_12_p16_384"
+    ],
+    "architecture_groups": [
+      "coat_family",
+      "convnext",
+      "other",
+      "transformer_variant",
+      "vit"
+    ],
+    "pretraining_groups": [
+      "imagenet1k",
+      "imagenet22k",
+      "imagenet22k_ft_in1k",
+      "other"
+    ],
+    "backbone_names": [
+      "xcit_nano_12_p16_384.fb_dist_in1k",
+      "vit_tiny_patch16_224.augreg_in21k",
+      "eva02_tiny_patch14_224.mim_in22k",
+      "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+      "coat_tiny.in1k",
+      "convnextv2_atto.fcmae",
+      "deit3_small_patch16_224.fb_in22k_ft_in1k",
+      "efficientformerv2_s0.snap_dist_in1k"
+    ],
+    "members": [
+      {
+        "model_name": "xcit_nano_12_p16_384.fb_dist_in1k",
+        "family": "xcit_nano_12_p16_384",
+        "architecture_group": "transformer_variant",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.003473937511444092,
+        "max_time_seconds": 0.004918098449707031,
+        "avg_test_acc_report": 0.6400824743998608,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "vit_tiny_patch16_224.augreg_in21k",
+        "family": "vit_tiny_patch16_224",
+        "architecture_group": "vit",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.0037360340356826782,
+        "max_time_seconds": 0.005433559417724609,
+        "avg_test_acc_report": 0.7178916969901534,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_224.mim_in22k",
+        "family": "eva02_tiny_patch14_224",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k",
+        "avg_time_seconds": 0.0038081109523773193,
+        "max_time_seconds": 0.005437374114990234,
+        "avg_test_acc_report": 0.6785094160643951,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+        "family": "eva02_tiny_patch14_336",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k_ft_in1k",
+        "avg_time_seconds": 0.003822535276412964,
+        "max_time_seconds": 0.0058019161224365234,
+        "avg_test_acc_report": 0.6387831627484978,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "coat_tiny.in1k",
+        "family": "coat_tiny",
+        "architecture_group": "coat_family",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.0036535710096359253,
+        "max_time_seconds": 0.005571842193603516,
+        "avg_test_acc_report": 0.654577004787437,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "convnextv2_atto.fcmae",
+        "family": "convnextv2_atto",
+        "architecture_group": "convnext",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.004020124673843384,
+        "max_time_seconds": 0.005944728851318359,
+        "avg_test_acc_report": 0.2921790839110688,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "deit3_small_patch16_224.fb_in22k_ft_in1k",
+        "family": "deit3_small_patch16_224",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k_ft_in1k",
+        "avg_time_seconds": 0.004121795296669006,
+        "max_time_seconds": 0.0061969757080078125,
+        "avg_test_acc_report": 0.7188862155268019,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "efficientformerv2_s0.snap_dist_in1k",
+        "family": "efficientformerv2_s0",
+        "architecture_group": "other",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.00378592312335968,
+        "max_time_seconds": 0.005276203155517578,
+        "avg_test_acc_report": 0.6598691938455861,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      }
+    ]
+  },
+  {
+    "ensemble_name": "pretraining_first_ensemble_9_backbones",
+    "size": 9,
+    "avg_member_time_seconds": 0.003842701514561971,
+    "max_member_time_seconds": 0.007489681243896484,
+    "avg_member_test_acc_report": 0.6327584710649615,
+    "families": [
+      "coat_tiny",
+      "convnextv2_atto",
+      "deit3_small_patch16_224",
+      "efficientformerv2_s0",
+      "eva02_tiny_patch14_224",
+      "eva02_tiny_patch14_336",
+      "vit_tiny_patch16_224",
+      "vit_tiny_r_s16_p8_224",
+      "xcit_nano_12_p16_384"
+    ],
+    "architecture_groups": [
+      "coat_family",
+      "convnext",
+      "other",
+      "transformer_variant",
+      "vit"
+    ],
+    "pretraining_groups": [
+      "imagenet1k",
+      "imagenet22k",
+      "imagenet22k_ft_in1k",
+      "other"
+    ],
+    "backbone_names": [
+      "xcit_nano_12_p16_384.fb_dist_in1k",
+      "vit_tiny_patch16_224.augreg_in21k",
+      "eva02_tiny_patch14_224.mim_in22k",
+      "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+      "coat_tiny.in1k",
+      "convnextv2_atto.fcmae",
+      "deit3_small_patch16_224.fb_in22k_ft_in1k",
+      "efficientformerv2_s0.snap_dist_in1k",
+      "vit_tiny_r_s16_p8_224.augreg_in21k"
+    ],
+    "members": [
+      {
+        "model_name": "xcit_nano_12_p16_384.fb_dist_in1k",
+        "family": "xcit_nano_12_p16_384",
+        "architecture_group": "transformer_variant",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.003473937511444092,
+        "max_time_seconds": 0.004918098449707031,
+        "avg_test_acc_report": 0.6400824743998608,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "vit_tiny_patch16_224.augreg_in21k",
+        "family": "vit_tiny_patch16_224",
+        "architecture_group": "vit",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.0037360340356826782,
+        "max_time_seconds": 0.005433559417724609,
+        "avg_test_acc_report": 0.7178916969901534,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_224.mim_in22k",
+        "family": "eva02_tiny_patch14_224",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k",
+        "avg_time_seconds": 0.0038081109523773193,
+        "max_time_seconds": 0.005437374114990234,
+        "avg_test_acc_report": 0.6785094160643951,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+        "family": "eva02_tiny_patch14_336",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k_ft_in1k",
+        "avg_time_seconds": 0.003822535276412964,
+        "max_time_seconds": 0.0058019161224365234,
+        "avg_test_acc_report": 0.6387831627484978,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "coat_tiny.in1k",
+        "family": "coat_tiny",
+        "architecture_group": "coat_family",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.0036535710096359253,
+        "max_time_seconds": 0.005571842193603516,
+        "avg_test_acc_report": 0.654577004787437,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "convnextv2_atto.fcmae",
+        "family": "convnextv2_atto",
+        "architecture_group": "convnext",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.004020124673843384,
+        "max_time_seconds": 0.005944728851318359,
+        "avg_test_acc_report": 0.2921790839110688,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "deit3_small_patch16_224.fb_in22k_ft_in1k",
+        "family": "deit3_small_patch16_224",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k_ft_in1k",
+        "avg_time_seconds": 0.004121795296669006,
+        "max_time_seconds": 0.0061969757080078125,
+        "avg_test_acc_report": 0.7188862155268019,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "efficientformerv2_s0.snap_dist_in1k",
+        "family": "efficientformerv2_s0",
+        "architecture_group": "other",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.00378592312335968,
+        "max_time_seconds": 0.005276203155517578,
+        "avg_test_acc_report": 0.6598691938455861,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "vit_tiny_r_s16_p8_224.augreg_in21k",
+        "family": "vit_tiny_r_s16_p8_224",
+        "architecture_group": "vit",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.00416228175163269,
+        "max_time_seconds": 0.007489681243896484,
+        "avg_test_acc_report": 0.6940479913108519,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      }
+    ]
+  },
+  {
+    "ensemble_name": "pretraining_first_ensemble_10_backbones",
+    "size": 10,
+    "avg_member_time_seconds": 0.0038460955023765565,
+    "max_member_time_seconds": 0.007489681243896484,
+    "avg_member_test_acc_report": 0.6319795515015839,
+    "families": [
+      "coat_tiny",
+      "convnextv2_atto",
+      "deit3_small_patch16_224",
+      "efficientformerv2_s0",
+      "eva02_tiny_patch14_224",
+      "eva02_tiny_patch14_336",
+      "gmlp_s16_224",
+      "vit_tiny_patch16_224",
+      "vit_tiny_r_s16_p8_224",
+      "xcit_nano_12_p16_384"
+    ],
+    "architecture_groups": [
+      "coat_family",
+      "convnext",
+      "mlp",
+      "other",
+      "transformer_variant",
+      "vit"
+    ],
+    "pretraining_groups": [
+      "imagenet1k",
+      "imagenet22k",
+      "imagenet22k_ft_in1k",
+      "other"
+    ],
+    "backbone_names": [
+      "xcit_nano_12_p16_384.fb_dist_in1k",
+      "vit_tiny_patch16_224.augreg_in21k",
+      "eva02_tiny_patch14_224.mim_in22k",
+      "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+      "coat_tiny.in1k",
+      "convnextv2_atto.fcmae",
+      "deit3_small_patch16_224.fb_in22k_ft_in1k",
+      "efficientformerv2_s0.snap_dist_in1k",
+      "vit_tiny_r_s16_p8_224.augreg_in21k",
+      "gmlp_s16_224.ra3_in1k"
+    ],
+    "members": [
+      {
+        "model_name": "xcit_nano_12_p16_384.fb_dist_in1k",
+        "family": "xcit_nano_12_p16_384",
+        "architecture_group": "transformer_variant",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.003473937511444092,
+        "max_time_seconds": 0.004918098449707031,
+        "avg_test_acc_report": 0.6400824743998608,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "vit_tiny_patch16_224.augreg_in21k",
+        "family": "vit_tiny_patch16_224",
+        "architecture_group": "vit",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.0037360340356826782,
+        "max_time_seconds": 0.005433559417724609,
+        "avg_test_acc_report": 0.7178916969901534,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_224.mim_in22k",
+        "family": "eva02_tiny_patch14_224",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k",
+        "avg_time_seconds": 0.0038081109523773193,
+        "max_time_seconds": 0.005437374114990234,
+        "avg_test_acc_report": 0.6785094160643951,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+        "family": "eva02_tiny_patch14_336",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k_ft_in1k",
+        "avg_time_seconds": 0.003822535276412964,
+        "max_time_seconds": 0.0058019161224365234,
+        "avg_test_acc_report": 0.6387831627484978,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "coat_tiny.in1k",
+        "family": "coat_tiny",
+        "architecture_group": "coat_family",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.0036535710096359253,
+        "max_time_seconds": 0.005571842193603516,
+        "avg_test_acc_report": 0.654577004787437,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "convnextv2_atto.fcmae",
+        "family": "convnextv2_atto",
+        "architecture_group": "convnext",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.004020124673843384,
+        "max_time_seconds": 0.005944728851318359,
+        "avg_test_acc_report": 0.2921790839110688,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "deit3_small_patch16_224.fb_in22k_ft_in1k",
+        "family": "deit3_small_patch16_224",
+        "architecture_group": "vit",
+        "pretraining_group": "imagenet22k_ft_in1k",
+        "avg_time_seconds": 0.004121795296669006,
+        "max_time_seconds": 0.0061969757080078125,
+        "avg_test_acc_report": 0.7188862155268019,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "efficientformerv2_s0.snap_dist_in1k",
+        "family": "efficientformerv2_s0",
+        "architecture_group": "other",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.00378592312335968,
+        "max_time_seconds": 0.005276203155517578,
+        "avg_test_acc_report": 0.6598691938455861,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "vit_tiny_r_s16_p8_224.augreg_in21k",
+        "family": "vit_tiny_r_s16_p8_224",
+        "architecture_group": "vit",
+        "pretraining_group": "other",
+        "avg_time_seconds": 0.00416228175163269,
+        "max_time_seconds": 0.007489681243896484,
+        "avg_test_acc_report": 0.6940479913108519,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      },
+      {
+        "model_name": "gmlp_s16_224.ra3_in1k",
+        "family": "gmlp_s16_224",
+        "architecture_group": "mlp",
+        "pretraining_group": "imagenet1k",
+        "avg_time_seconds": 0.0038766413927078247,
+        "max_time_seconds": 0.0056765079498291016,
+        "avg_test_acc_report": 0.6249692754311852,
+        "families_available": [
+          "cifar10",
+          "eurosat",
+          "flowers102",
+          "gtsrb"
+        ]
+      }
+    ]
+  }
+]

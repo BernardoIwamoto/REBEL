@@ -1,0 +1,5 @@
+target_dataset_family,selected_model_name,selection_rule,selected_classifier,selected_from_families,selected_avg_test,selected_avg_val,selected_avg_time_seconds,target_test_acc,target_val_acc,target_time_seconds
+cifar10,eva02_large_patch14_clip_224.merged2b,best_on_target_dataset,logistic,cifar10,0.988,1.0,0.05793881416320801,0.988,1.0,0.05793881416320801
+eurosat,eva_giant_patch14_clip_224.merged2b,best_on_target_dataset,logistic,eurosat,0.9396296296296296,0.94,0.5752522945404053,0.9396296296296296,0.94,0.5752522945404053
+flowers102,regnety_1280.swag_ft_in1k,best_on_target_dataset,logistic,flowers102,0.9968804835250537,0.9990196078431373,12.291476726531982,0.9968804835250537,0.9990196078431373,12.291476726531982
+gtsrb,vit_huge_patch14_clip_quickgelu_224.metaclip_2pt5b,best_on_target_dataset,logistic,gtsrb,0.914806017418844,0.9575581395348837,3.725132465362549,0.914806017418844,0.9575581395348837,3.725132465362549
