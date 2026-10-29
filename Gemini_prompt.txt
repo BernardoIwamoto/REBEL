@@ -1,0 +1,663 @@
+prompt 1
+
+You are creating Figure 1 for a CVPR/ICCV/NeurIPS computer vision paper.
+The figure must look like it was designed by a professional scientific illustrator, not by an AI.
+Style requirements:
+
+
+Clean vector illustration
+
+Flat design
+
+White background
+
+No gradients
+
+No shadows
+
+No 3D
+
+No glossy effects
+
+Thin gray outlines (#BDBDBD)
+
+Minimal color palette (blue, orange, green, gray only)
+
+Sans-serif typography similar to Helvetica or Inter
+
+Publication quality (camera-ready)
+
+Perfect alignment
+
+Large whitespace
+
+No watermark
+
+No logos
+
+No decorative elements
+
+Every box should have equal height
+
+Consistent icon style
+
+Suitable for direct inclusion in a CVPR paper
+The figure should be horizontal and divided into three major panels, connected from left to right by arrows.
+PANEL 1 — Candidate Pool
+Title:
+Candidate Pool
+Inside the panel:
+A database icon representing
+"1,322 pretrained backbones"
+↓
+A filtering step:
+"Rank by extraction time"
+↓
+Keep only
+"Top-80 fastest"
+↓
+Output:
+Lightweight candidate pool
+Small subtitle underneath:
+"VIBES registry"
+Use simple icons only.
+PANEL 2 — Diversity-Aware Selection (THIS IS THE MAIN CONTRIBUTION)
+Title:
+Diversity-Aware Greedy Selection
+This panel should visually dominate the figure.
+Inside:
+Input:
+Lightweight candidate pool
+↓
+Two metadata criteria shown side-by-side:
+Architecture Diversity
+Pretraining Diversity
+They merge into
+Greedy Selection
+↓
+Selected lightweight backbones
+b1
+
+b2
+
+...
+
+bk
+↓
+Nested ensembles
+E4
+
+E5
+
+...
+
+E10
+Important:
+This panel must visually communicate that backbones are selected only using metadata, without evaluating on the target dataset.
+Near this panel add a small note:
+"No target-dataset evaluation"
+using a tiny icon of a forbidden validation symbol.
+PANEL 3 — Transfer Learning Pipeline
+Title:
+Transfer Learning
+Show the following sequence:
+Input Image
+↓
+Frozen Backbone b1
+Frozen Backbone b2
+...
+Frozen Backbone bk
+(All in parallel)
+↓
+Feature vectors
+f1
+f2
+...
+fk
+↓
+Feature Concatenation
+↓
+Linear Classifier
+↓
+Prediction
+Draw the frozen backbones with a small lock icon.
+Draw feature vectors as colored bars.
+Draw concatenation as vectors merging into one long vector.
+Draw classifier as a small MLP block.
+Prediction shown as class probabilities.
+Bottom Summary
+At the very bottom, centered across the figure, place a concise one-line statement:
+"Metadata-based selection → Diverse lightweight representations → Robust transfer learning"
+General Layout
+Three equal horizontal blocks:
+[ Candidate Pool ]
+
+→
+
+[ Diversity-Aware Selection ]
+
+→
+
+[ Transfer Learning ]
+The middle panel should be slightly larger because it represents the proposed contribution.
+Use subtle arrows only.
+No excessive text.
+No crowded elements.
+Everything should remain readable after scaling to a two-column CVPR paper.
+Important
+The figure must immediately communicate the paper's contribution:
+Instead of choosing a single backbone,
+the method
+(1) filters lightweight models,
+(2) selects complementary backbones using metadata diversity,
+(3) builds nested ensembles,
+(4) extracts frozen features,
+(5) concatenates representations,
+(6) trains a lightweight linear classifier.
+The overall appearance should closely resemble figures from high-quality CVPR, ICCV, NeurIPS, or Google Research papers.
+Produce a single publication-ready vector-style figure with no watermark and no unnecessary visual clutter.
+____________________________________________________________________________________________________________________________________________________________________________________________
+prompt 2
+
+The current Figure 1 is conceptually correct and should NOT be redesigned from scratch. Instead, refine it into a publication-quality figure suitable for a CVPR/ICCV/NeurIPS paper.
+
+The overall structure must remain exactly the same:
+
+Candidate Pool → Diversity-Aware Greedy Selection → Transfer Learning.
+
+The goal is to improve clarity and visual quality while preserving the existing organization.
+
+Please apply the following refinements.
+1. Make Panel 2 visually dominant
+The central panel contains the main scientific contribution and should immediately draw the reader's attention.
+
+Increase its width slightly relative to the other panels (approximately 40–45% of the figure width).
+
+Keep Panels 1 and 3 slightly smaller.
+
+2. Make the greedy selection look like an algorithm, not a simple flowchart
+
+Currently, Architecture Diversity and Pretraining Diversity simply point downward.
+
+Instead, visually merge them into the Greedy Selection block.
+
+For example:
+
+Architecture metadata
+
+
+
+---> Greedy Selection
+
+/
+
+/
+
+Pretraining metadata
+
+This should communicate that both metadata sources jointly determine the selected backbones.
+
+3. Improve the selected backbones visualization
+
+Instead of showing
+
+b1
+
+b2
+
+...
+
+bk
+
+as plain text, represent each selected backbone with a small network icon or compact model block.
+
+Example:
+
+[network] b1
+
+[network] b2
+
+...
+
+[network] bk
+
+This makes the selection stage look much more visual and less like a text list.
+
+4. Simplify Panel 1
+
+Reduce unnecessary text.
+
+Keep the sequence visually clean:
+
+Database icon
+
+↓
+
+1,322 pretrained backbones
+
+↓
+
+Rank by extraction time
+
+↓
+
+Top-80 fastest
+
+↓
+
+Lightweight candidate pool
+
+Use more icons and less text.
+
+Avoid a PowerPoint appearance.
+
+5. Improve the feature concatenation illustration
+
+Currently the feature vectors directly enter the classifier.
+
+Instead:
+
+Show feature vectors
+
+f1
+
+f2
+
+...
+
+fk
+
+merging into a single long concatenated vector
+
+[f1 | f2 | ... | fk]
+
+before entering the Linear Classifier.
+
+This makes the concatenation operation immediately understandable.
+
+6. Improve typography
+
+Use a publication-quality sans-serif font.
+
+Reduce font size slightly (around 10%).
+
+Increase whitespace.
+
+Improve alignment.
+
+Avoid a slide presentation appearance.
+
+Everything should resemble figures from CVPR papers.
+
+7. Improve arrows
+
+Current arrows are too light.
+
+Increase their contrast slightly.
+
+Keep them thin and elegant.
+
+Avoid thick PowerPoint arrows.
+
+8. Improve the "No target-dataset evaluation" message
+
+This is one of the key ideas of the paper.
+
+Make it more visible.
+
+Instead of tiny text in the corner, display it as a small highlighted annotation.
+
+Possible wording:
+
+✓ No target-dataset evaluation
+
+or
+
+Dataset-agnostic backbone selection
+
+The annotation should remain subtle but readable.
+
+9. Make icon style consistent
+
+All icons should belong to the same visual family.
+
+Currently Panel 3 uses slightly different icons than Panel 1.
+
+Use a single consistent icon style throughout the figure.
+
+10. Preserve simplicity
+
+Do NOT add unnecessary decorations.
+
+Do NOT use gradients.
+
+Do NOT use shadows.
+
+Do NOT use glossy effects.
+
+Do NOT add excessive colors.
+
+Maintain a clean white background.
+
+Flat vector style only.
+
+11. Keep the bottom message unchanged
+
+Keep exactly this sentence centered below the figure:
+
+Metadata-based selection → Diverse lightweight representations → Robust transfer learning
+
+Final objective
+
+The figure should look as if it were created by a professional scientific illustrator for a top-tier computer vision conference.
+
+It should communicate the entire REBEL pipeline in less than 15 seconds while remaining elegant, minimal, and publication-ready.
+____________________________________________________________________________________________________________________________________________________________________________________________
+prompt 3
+
+The current figure is already conceptually correct.
+
+Do NOT redesign the figure from scratch.
+
+Treat this as the final polishing pass before submission to a top-tier conference such as CVPR, ICCV, NeurIPS, or ICLR.
+
+The overall layout, panels, and workflow must remain exactly the same.
+
+The goal is only to improve scientific communication and publication-quality aesthetics.
+
+General objective
+
+The figure should immediately answer the question:
+
+"How does REBEL work?"
+
+within 10–15 seconds of reading.
+
+The figure should look as if it were created by a professional scientific illustrator for a top computer vision paper.
+
+No extra decorations.
+
+No visual clutter.
+
+No unnecessary colors.
+
+Everything should appear clean, balanced, and elegant.
+1. Make Panel 2 the visual focus
+The scientific contribution of the paper is the Diversity-Aware Greedy Selection.
+
+Therefore:
+
+
+increase Panel 2 width by approximately 10–15%
+
+slightly reduce the width of Panels 1 and 3
+
+give more whitespace inside Panel 2
+
+The reader's eyes should naturally stop there first.
+
+2. Remove visual competition from the metadata annotation
+
+Currently the beige box
+
+"No target-dataset evaluation"
+
+draws too much attention.
+
+It should become a subtle annotation instead of the visual focus.
+
+Replace it with a small gray callout.
+
+Possible wording:
+
+✓ Dataset-agnostic backbone selection
+
+or
+
+✓ No target-dataset evaluation
+
+Use a light gray background.
+
+Smaller font.
+
+Keep it readable but unobtrusive.
+
+The main focus must remain on the greedy selection itself.
+
+3. Make metadata usage immediately obvious
+
+The reader should instantly understand that the algorithm selects backbones using metadata only.
+
+Instead of only showing
+
+Architecture Diversity
+
+Pretraining Diversity
+
+show small metadata tags associated with example candidate backbones.
+
+Example:
+
+Candidate Pool
+
+Net A
+
+Architecture: CNN
+
+Pretraining: ImageNet
+
+Net B
+
+Architecture: ViT
+
+Pretraining: DINO
+
+Net C
+
+Architecture: MLP
+
+Pretraining: CLIP
+
+These metadata labels should visually feed into the Greedy Selection block.
+
+This communicates the core idea much faster.
+
+4. Improve the selected backbone visualization
+
+Instead of
+
+[Net1] b1
+
+[Net2] b2
+
+...
+
+use compact backbone cards.
+
+Each card should contain:
+
+small network icon
+
+model label
+
+Examples:
+
+□ b1
+
+□ b2
+
+□ bk
+
+Avoid bracketed text.
+
+They should look like selected models rather than list items.
+
+5. Improve the Candidate Pool panel
+
+Reduce text.
+
+Increase icon usage.
+
+Keep the sequence:
+
+Database
+
+↓
+
+1,322 pretrained backbones
+
+↓
+
+Sort by extraction time
+
+↓
+
+Top-80 fastest
+
+↓
+
+Lightweight candidate pool
+
+Use visual hierarchy.
+
+Avoid long text blocks.
+
+The panel should feel lighter.
+
+6. Improve feature concatenation
+
+The concatenation operation is now correct.
+
+Refine it visually.
+
+Show the individual feature vectors
+
+f1
+
+f2
+
+...
+
+fk
+
+merging into one long vector
+
+[f1 | f2 | ... | fk]
+
+The merged vector should be slightly larger and clearly separated before entering the classifier.
+
+This reinforces that concatenation—not averaging—is the fusion strategy.
+
+7. Typography refinement
+
+Use publication-quality typography.
+
+Reduce font sizes slightly.
+
+Increase spacing.
+
+Improve alignment.
+
+Avoid any PowerPoint appearance.
+
+Everything should resemble figures from Google Research, Meta AI, Microsoft Research, or OpenMMLab papers.
+
+8. Harmonize iconography
+
+Use one consistent icon family.
+
+All icons should share
+
+
+stroke thickness
+
+corner radius
+
+visual weight
+
+Avoid mixing icon styles.
+
+9. Improve arrows
+
+Current arrows are slightly too light.
+
+Increase contrast just enough to improve readability.
+
+Keep them thin.
+
+Avoid thick presentation-style arrows.
+
+10. Improve balance
+
+The figure should have more breathing room.
+
+Increase whitespace between blocks.
+
+Center every element perfectly.
+
+Make every vertical flow visually aligned.
+
+Avoid cramped regions.
+
+11. Preserve minimalism
+
+Do NOT add:
+
+gradients
+
+drop shadows
+
+3D effects
+
+decorative graphics
+
+background textures
+
+glows
+
+Everything must remain flat vector graphics.
+
+White background only.
+
+12. Keep the bottom statement exactly as it is
+
+Do not modify this sentence:
+
+Metadata-based selection → Diverse lightweight representations → Robust transfer learning
+
+Keep it centered beneath the figure.
+
+Final quality target
+
+The final figure should satisfy all of the following:
+
+
+publication-ready
+
+clean vector graphics
+
+immediately understandable
+
+visually balanced
+
+minimal but informative
+
+suitable for a two-column CVPR paper
+
+no watermark
+
+no unnecessary visual elements
+
+communicates the complete REBEL pipeline in under 15 seconds
+____________________________________________________________________________________________________________________________________________________________________________________________
+prompt 4
+
+Perfeito. Como mudança final:
+
+retire os escritos panel 1, panel 2 e panel 3
+
+retire o icone de banco de dados ao do lado do lightweight candidate pool
+____________________________________________________________________________________________________________________________________________________________________________________________
+prompt 5
+
+troque a legenda rodape dessa imagem de robust transfer learning para no per-dataset backbone search
